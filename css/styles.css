@@ -261,7 +261,7 @@ body.custom-cursor-enabled #cursor-ring { display: block; }
 [data-motion="on"] .motion-toggle .icon-motion-on,
 [data-motion="off"] .motion-toggle .icon-motion-off { display: block; }
 
-.resume-card[data-state="soon"] { opacity: 0.65; cursor: default; pointer-events: none; }
+.cv-card[data-state="soon"] { opacity: 0.65; cursor: default; pointer-events: none; }
 .cta-btn:not([href]):not(button) { cursor: default; pointer-events: none; }
 
 .settings-overlay {
@@ -530,6 +530,44 @@ section {
 .cta-btn:hover {
   transform: translateY(-3px);
   box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.3);
+}
+
+.cta-btn.cta-download {
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border-hover);
+  box-shadow: none;
+  overflow: visible;
+  transition:
+    transform 0.35s cubic-bezier(0.23, 1, 0.32, 1),
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cta-btn.cta-download::before {
+  display: none;
+}
+.cta-btn.cta-download svg {
+  width: 15px;
+  height: 15px;
+}
+.cta-btn.cta-download:hover {
+  color: var(--bg);
+  background: var(--text);
+  border-color: var(--text);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.35);
+}
+.cta-btn.cta-download:hover span,
+.cta-btn.cta-download:hover svg {
+  color: var(--bg);
 }
 
 .cta-explore .cta-text-wrap {

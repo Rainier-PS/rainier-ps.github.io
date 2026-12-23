@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /cv/
 
 Sitemap: https://rainier-ps.github.io/sitemap.xml

@@ -7,6 +7,7 @@
   var USER = 'rainier';
   var HOST = 'portfolio';
   var HOME = '/home/' + USER;
+  var CV_PDF = 'files/Rainier-Pearson-Saputra-CV.pdf';
   var cwd = HOME;
   var history = [];
   var historyIndex = -1;
@@ -88,7 +89,8 @@
             '3d-printing.txt': { type: 'file', content: function () { return 'Fusion 360 for 3D modeling, KiCad for PCB design, hands-on soldering'; } },
             'languages.txt': { type: 'file', content: function () { return 'English (Fluent), Chinese (Learning), German (Learning), Indonesian (Native)'; } },
             'maths-science.txt': { type: 'file', content: function () { return 'Strong foundation in mathematics and science applied to problem-solving, experiments, research, and technical projects.'; } }
-          } }
+          } },
+          'cv': { type: 'file', pdf: true, size: 86000, content: function () { return 'PDF document'; } }
         } }
       } },
       'etc': { type: 'dir', children: {
@@ -206,7 +208,7 @@
       var child = node.children[name];
       var type = child.type === 'dir' ? 'd' : '-';
       var perms = child.type === 'dir' ? 'rwxr-xr-x' : 'rw-r--r--';
-      var size = child.type === 'dir' ? 4096 : (typeof child.content === 'function' ? child.content().length : 0);
+      var size = child.type === 'dir' ? 4096 : (child.size || (typeof child.content === 'function' ? child.content().length : 0));
       var date = 'Jun 29 14:00';
       if (longFormat) {
         items.push({ name: name, type: child.type, line: type + perms + ' 1 rainier rainier ' + String(size).padStart(8) + ' ' + date + ' ' + name });
@@ -276,7 +278,8 @@
       ['sort', 'Sort the lines of a file'],
       ['mkdir', 'Create a directory'],
       ['touch', 'Create an empty file'],
-      ['rm', 'Remove a file (rm -r for directories)']
+      ['rm', 'Remove a file (rm -r for directories)'],
+      ['open', 'Open a file or URL (open cv)']
     ];
     fsCmds.forEach(function (c) {
       html += '<div class="help-row"><span class="help-command">' + c[0] + '</span><span class="help-desc">' + c[1] + '</span></div>';
@@ -309,7 +312,8 @@
     });
     html += '<div class="help-section">Portfolio</div>';
     var portCmds = [
-      ['about', 'Display information about me']
+      ['about', 'Display information about me'],
+      ['open cv', 'Open my CV as a PDF']
     ];
     portCmds.forEach(function (c) {
       html += '<div class="help-row"><span class="help-command">' + c[0] + '</span><span class="help-desc">' + c[1] + '</span></div>';
@@ -478,11 +482,48 @@
       }
 
       if (resolved.node.type === 'file') {
+        if (resolved.node.pdf) {
+          openPdf();
+          outputLines.push('Opening ' + resolved.name + ' in the PDF viewer...');
+          continue;
+        }
         outputLines.push(resolved.node.content());
       }
     }
     return outputLines.join('\r\n');
   };
+
+  function openPdf() {
+    var win = window.open(CV_PDF, '_blank');
+    if (win) {
+      win.opener = null;
+    } else {
+      window.location.href = CV_PDF;
+    }
+  }
+
+  commands.open = function (args) {
+    if (!args.length) return 'open: missing file operand';
+    var target = args[0];
+    if (/^https?:\/\//i.test(target)) {
+      var tab = window.open(target, '_blank');
+      if (tab) tab.opener = null;
+      return 'Opening ' + target + '...';
+    }
+    var resolved;
+    if (target.startsWith('/')) resolved = getNode(target);
+    else if (target.startsWith('~')) resolved = getNode(HOME + target.slice(1));
+    else resolved = getNode(cwd + '/' + target);
+    if (!resolved) return 'open: ' + target + ': No such file or directory';
+    if (resolved.node.type === 'dir') return 'open: ' + target + ': Is a directory';
+    if (resolved.node.pdf) {
+      openPdf();
+      return 'Opening ' + resolved.name + ' in the PDF viewer...';
+    }
+    return 'open: ' + target + ': No application available';
+  };
+
+  commands['xdg-open'] = commands.open;
 
   commands.clear = function () {
     if (output) output.innerHTML = '';
@@ -702,7 +743,9 @@
     history: 'history - display the command history\n\nSYNOPSIS\n       history [-c]\n\nDESCRIPTION\n       List past commands with numbers. -c clears the list.',
     rm: 'rm - remove files or directories\n\nSYNOPSIS\n       rm [-r] FILE...\n\nDESCRIPTION\n       Remove file entries. Removing a directory requires -r.',
     mkdir: 'mkdir - make directories\n\nSYNOPSIS\n       mkdir DIR...\n\nDESCRIPTION\n       Create each DIR. Fails when it already exists.',
-    touch: 'touch - update file timestamps\n\nSYNOPSIS\n       touch FILE...\n\nDESCRIPTION\n       Create empty FILEs when they do not exist.'
+    touch: 'touch - update file timestamps\n\nSYNOPSIS\n       touch FILE...\n\nDESCRIPTION\n       Create empty FILEs when they do not exist.',
+    open: 'open - open a file or URL\n\nSYNOPSIS\n       open FILE | URL\n\nDESCRIPTION\n       Open a supported file or URL. open cv opens my CV as a PDF.',
+    'xdg-open': 'xdg-open - open a file or URL\n\nSYNOPSIS\n       xdg-open FILE | URL\n\nDESCRIPTION\n       Open a supported file or URL. xdg-open cv opens my CV as a PDF.'
   };
 
   commands.man = function (args) {
@@ -769,6 +812,7 @@
     printHtml('<span class="motd-line">&nbsp;</span>');
     printHtml('<span class="motd-line info">Type <span class="motd-cmd">help</span> for available commands</span>');
     printHtml('<span class="motd-line info">Type <span class="motd-cmd">ls</span> to browse the virtual filesystem</span>');
+    printHtml('<span class="motd-line info">Type <span class="motd-cmd">open cv</span> to open my CV</span>');
     printHtml('<span class="motd-line info">Animations: <span class="motd-cmd">export MOTION=off</span> (syncs with the site)</span>');
     printHtml('<span class="motd-line">&nbsp;</span>');
   }

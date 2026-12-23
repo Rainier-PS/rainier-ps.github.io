@@ -7,30 +7,29 @@ function readStoredMotion() {
 const prefersReducedMotion = readStoredMotion() === 'off';
 document.documentElement.dataset.motion = prefersReducedMotion ? 'off' : 'on';
 
-const RESUME_PDF = '';
+const CV_PDF = 'files/Rainier-Pearson-Saputra-CV.pdf';
 
-function initResumeCard() {
-  if (!RESUME_PDF) return;
-  const heroResume = document.getElementById('heroResume');
-  if (heroResume) {
-    heroResume.href = RESUME_PDF;
-    heroResume.setAttribute('download', '');
-    heroResume.classList.remove('btn-disabled');
-    heroResume.removeAttribute('title');
-    const heroSpan = heroResume.querySelector('span');
-    if (heroSpan) heroSpan.textContent = 'Resume';
+function initCVCard() {
+  const heroCV = document.getElementById('heroCV');
+  if (heroCV) {
+    heroCV.href = CV_PDF;
+    heroCV.setAttribute('download', 'Rainier-Pearson-Saputra-CV.pdf');
+    heroCV.classList.remove('btn-disabled');
+    heroCV.removeAttribute('title');
+    const heroSpan = heroCV.querySelector('span');
+    if (heroSpan) heroSpan.textContent = 'Download CV';
   }
-  const link = document.getElementById('resumeLink');
+  const link = document.getElementById('cvLink');
   if (link) {
-    link.href = RESUME_PDF;
-    link.setAttribute('download', '');
+    link.href = CV_PDF;
+    link.setAttribute('download', 'Rainier-Pearson-Saputra-CV.pdf');
     link.dataset.state = 'ready';
     const label = link.querySelector('.contact-card-label');
-    if (label) label.textContent = 'Resume';
+    if (label) label.textContent = 'CV';
   }
 }
 
-initResumeCard();
+initCVCard();
 
 if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   document.documentElement.classList.add('no-anim');
