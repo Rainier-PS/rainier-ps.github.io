@@ -318,6 +318,16 @@
     portCmds.forEach(function (c) {
       html += '<div class="help-row"><span class="help-command">' + c[0] + '</span><span class="help-desc">' + c[1] + '</span></div>';
     });
+    html += '<div class="help-section">Tips</div>';
+    var tips = [
+      ['help', 'Show available commands'],
+      ['ls', 'Browse the virtual filesystem'],
+      ['open cv', 'Open my CV as a PDF'],
+      ['export MOTION=off', 'Turn off site animations (syncs with the site)']
+    ];
+    tips.forEach(function (c) {
+      html += '<div class="help-row"><span class="help-command">' + c[0] + '</span><span class="help-desc">' + c[1] + '</span></div>';
+    });
     html += '</div>';
     printHtml(html);
     return '';
@@ -342,10 +352,7 @@
 
   commands.whoami = function () { return USER; };
 
-  commands.uname = function (args) {
-    if (args[0] === '-a') {
-      return 'Linux portfolio 6.1.0 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux';
-    }
+  commands.uname = function () {
     return 'Linux';
   };
 
@@ -545,7 +552,7 @@
     var now = new Date();
     var dateStr = now.toISOString().split('T')[0];
     var timeStr = now.toTimeString().split(' ')[0].slice(0, 5);
-    return USER + ' pts/1        ' + dateStr + ' ' + timeStr + ' (terminal)';
+    return USER + ' pts/0        ' + dateStr + ' ' + timeStr;
   };
 
   commands.hostname = function () { return HOST; };
@@ -554,7 +561,7 @@
 
   commands.uptime = function () {
     var now = new Date();
-    return ' ' + now.toTimeString().slice(0, 8) + ' up 3 days,  2:14,  1 user,  load average: 0.42, 0.31, 0.28';
+    return ' ' + now.toTimeString().slice(0, 8);
   };
 
   commands.free = function () {
@@ -590,12 +597,8 @@
   commands.fastfetch = function () {
     return USER + '@' + HOST + '\n' +
       '-----------\n' +
-      'OS: portfolio linux 6.1.0 x86_64\n' +
-      'Shell: bash 5.1.16\n' +
-      'Terminal: web-term\n' +
-      'CPU: Virtual @ 3.20GHz\n' +
-      'Memory: 2341MiB / 7862MiB\n' +
-      'Uptime: 3 days, 2 hours, 14 mins';
+      'Shell: bash\n' +
+      'Directory: ' + cwd;
   };
 
   commands.neofetch = function () { return commands.fastfetch(); };
@@ -806,14 +809,7 @@
   function motd() {
     var now = new Date();
     var dateStr = now.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(/,/g, '');
-    printHtml('<span class="motd-line">Welcome to the Portfolio Terminal Emulator</span>');
-    printHtml('<span class="motd-line">Linux 6.1.0 on x86_64</span>');
-    printHtml('<span class="motd-line info">' + dateStr + '</span>');
-    printHtml('<span class="motd-line">&nbsp;</span>');
-    printHtml('<span class="motd-line info">Type <span class="motd-cmd">help</span> for available commands</span>');
-    printHtml('<span class="motd-line info">Type <span class="motd-cmd">ls</span> to browse the virtual filesystem</span>');
-    printHtml('<span class="motd-line info">Type <span class="motd-cmd">open cv</span> to open my CV</span>');
-    printHtml('<span class="motd-line info">Animations: <span class="motd-cmd">export MOTION=off</span> (syncs with the site)</span>');
+    printHtml('<span class="motd-line">Last login: ' + dateStr + ' on pts/0</span>');
     printHtml('<span class="motd-line">&nbsp;</span>');
   }
 
@@ -928,13 +924,15 @@
 
     input.addEventListener('keydown', handleKeydown);
 
-    output.addEventListener('click', function () {
+    output.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
       if (window.getSelection().toString().length === 0) {
         input.focus();
       }
     });
 
-    document.addEventListener('click', function (e) {
+    document.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
       if (window.getSelection().toString().length > 0) return;
       if (e.target.closest('.terminal')) {
         input.focus();
