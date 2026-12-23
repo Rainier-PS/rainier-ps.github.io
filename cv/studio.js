@@ -432,12 +432,41 @@
       rz.addEventListener('pointerup', end);
       rz.addEventListener('pointercancel', end);
     }
+    const sidebar = document.querySelector('.app > .sidebar');
+    const handle = $('side-drag-handle');
+    if (handle && !handle._bound && sidebar) {
+      handle._bound = true;
+      let drag = false,
+        y = 0,
+        startH = 0;
+      const end = () => {
+        if (!drag) return;
+        drag = false;
+        save();
+      };
+      handle.addEventListener('pointerdown', (e) => {
+        if (window.innerWidth > 900) return;
+        drag = true;
+        y = e.clientY;
+        startH = sidebar.offsetHeight;
+        handle.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      handle.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const next = Math.max(120, Math.min(window.innerHeight, startH + (y - e.clientY)));
+        sidebar.style.height = next + 'px';
+      });
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+    }
     ['panel-toggle'].forEach((id) => {
       const t = $(id);
       if (t && !t._sideBound) {
         t._sideBound = true;
         t.addEventListener('click', () => {
           layout.sideHidden = !layout.sideHidden;
+          layout.sideWidth = defaults.sideWidth;
           applySidebar();
           save();
         });
@@ -448,11 +477,41 @@
       window.addEventListener('resize', () => {
         layout.sideWidth = clampSide(layout.sideWidth);
         applySidebar();
+        const sb = document.querySelector('.app > .sidebar');
+        if (sb && window.innerWidth > 900) sb.style.height = '';
         fitSoon();
       });
     }
   }
   bindSidebar();
+  function bindSliderInputs() {
+    document.querySelectorAll('.slider-reset').forEach((wrap) => {
+      const range = wrap.querySelector('input[type="range"]');
+      if (!range || wrap.querySelector('input[type="number"]')) return;
+      const num = document.createElement('input');
+      num.type = 'number';
+      num.className = 'slider-number';
+      num.min = range.min;
+      num.max = range.max;
+      num.step = range.step || 1;
+      num.value = range.value;
+      const btn = wrap.querySelector('.reset-param');
+      wrap.insertBefore(num, btn);
+      range.addEventListener('input', () => {
+        num.value = range.value;
+      });
+      num.addEventListener('input', () => {
+        if (num.value === '') return;
+        range.value = num.value;
+        range.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      num.addEventListener('change', () => {
+        range.value = num.value;
+        range.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+  }
+  bindSliderInputs();
   function collectMarkup() {
     const c = page.cloneNode(true),
       im = c.querySelector('#photo');
@@ -477,6 +536,7 @@
         data = s.data || data;
         const oldVer = s.layout && s.layout.ver;
         layout = { ...defaults, ...s.layout };
+        layout.sideWidth = defaults.sideWidth;
         if (oldVer !== 2) {
           Object.keys(oldDefaults).forEach((k) => {
             if (Number(layout[k]) === oldDefaults[k]) layout[k] = defaults[k];
@@ -868,6 +928,9 @@
   }
   $('undo').addEventListener('click', undoChange);
   $('redo').addEventListener('click', redoChange);
+  const printBtn = $('print-btn');
+  if (printBtn)
+    printBtn.addEventListener('click', () => safeExport('pdf', () => setTimeout(() => window.print(), 50)));
   document.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
     const k = (e.key || '').toLowerCase();
@@ -1926,7 +1989,7 @@
     },
     {
       key: 'awards',
-      title: 'Awards & achievements',
+      title: 'Awards & Achievements',
       kind: 'strings',
       fields: [['value', 'Award or achievement', true]],
     },
@@ -2010,7 +2073,7 @@
       });
       body.append(list);
     });
-    const addWrap = el(body, 'div', 'form-field');
+    const addWrap = el(body, 'div', 'add-section-group');
     const addLeft = document.createElement('button');
     addLeft.type = 'button';
     addLeft.className = 'btn primary small';
@@ -2077,14 +2140,23 @@
     [
       ['name', 'Full name'],
       ['headline', 'Headline'],
-      ['languages', 'Languages'],
     ].forEach(([k, l]) =>
       body.append(
-        field(data[k], l, k === 'languages', (v) => {
+        field(data[k], l, false, (v) => {
           data[k] = v;
           updateFromForm(true);
         }),
       ),
+    );
+    const langSec = el(root, 'section', 'form-section'),
+      langHead = el(langSec, 'div', 'form-section-head');
+    el(langHead, 'strong', '', 'Languages');
+    const langBody = el(langSec, 'div', 'form-section-body');
+    langBody.append(
+      field(data.languages, 'Languages', true, (v) => {
+        data.languages = v;
+        updateFromForm(true);
+      }),
     );
     schemas.forEach((schema) => {
       const sec = el(root, 'section', 'form-section'),

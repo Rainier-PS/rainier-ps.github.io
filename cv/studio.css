@@ -531,6 +531,9 @@ button {
 .app.panel-hidden .side-resizer {
   display: none;
 }
+.side-drag-handle {
+  display: none;
+}
 .side-resizer {
   position: relative;
   cursor: col-resize;
@@ -790,6 +793,18 @@ button {
   flex: 1;
   min-width: 0;
 }
+.slider-reset input[type='number'] {
+  width: 58px;
+  height: 30px;
+  border: 1px solid #d9e0ea;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 0 6px;
+  text-align: center;
+}
 input[type='range'] {
   width: 100%;
   height: 20px;
@@ -926,6 +941,16 @@ select:focus {
 .form-field {
   display: block;
   margin-bottom: 10px;
+}
+.add-section-group {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  margin-bottom: 10px;
+}
+.add-section-group .btn {
+  width: 100%;
+  justify-content: flex-start;
 }
 .form-field:last-child {
   margin-bottom: 0;
@@ -2010,20 +2035,26 @@ select:focus {
     bottom: 0;
     z-index: 50;
     width: auto;
-    max-height: min(58dvh, 560px);
+    height: min(58dvh, 560px);
+    max-height: 100dvh;
     border: 0;
     border-top: 1px solid var(--line);
     border-radius: 16px 16px 0 0;
     box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.22);
   }
   .app > .sidebar::before {
-    content: '';
+    display: none;
+  }
+  .side-drag-handle {
+    display: block;
     flex: none;
     width: 40px;
     height: 4px;
     margin: 8px auto 0;
     border-radius: 99px;
     background: #d5dce6;
+    cursor: ns-resize;
+    touch-action: none;
   }
   .app.panel-hidden .sidebar {
     display: none;
@@ -2064,7 +2095,7 @@ select:focus {
     row-gap: 9px;
   }
   .brand {
-    flex: 1 1 auto;
+    display: none;
   }
   .bar-actions {
     order: 2;
@@ -2080,9 +2111,6 @@ select:focus {
   }
   .bar-actions > * {
     flex: none;
-  }
-  .bar-actions .export-menu:last-child {
-    order: -3;
   }
   .btn {
     height: 36px;
@@ -2100,6 +2128,18 @@ select:focus {
     padding: 0 9px;
   }
   .brand small {
+    display: none;
+  }
+  .home-link {
+    margin-right: auto;
+  }
+  .formatbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .formatbar::-webkit-scrollbar {
     display: none;
   }
 }
