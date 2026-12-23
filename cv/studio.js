@@ -57,10 +57,22 @@
       /[&<>"']/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
     );
+  function sanitize(html) {
+    const t = document.createElement('template');
+    t.innerHTML = String(html ?? '');
+    t.content.querySelectorAll('script,iframe,object,embed,link,meta').forEach((n) => n.remove());
+    t.content.querySelectorAll('*').forEach((el) => {
+      [...el.attributes].forEach((a) => {
+        if (/^on/i.test(a.name)) el.removeAttribute(a.name);
+        if (a.value && /javascript:/i.test(a.value)) el.removeAttribute(a.name);
+      });
+    });
+    return t.innerHTML;
+  }
   function el(parent, tag, cls, html) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (html !== undefined) n.innerHTML = html;
+    if (html !== undefined) n.innerHTML = sanitize(html);
     parent.append(n);
     return n;
   }
@@ -522,7 +534,7 @@
         }
         layout.sectionGaps = { ...((s.layout && s.layout.sectionGaps) || {}) };
         render(data);
-        if (s.markup) page.innerHTML = s.markup;
+        if (s.markup) page.innerHTML = sanitize(s.markup);
         const pn = page.querySelector('.page-number');
         if (pn) pn.remove();
         addSectionGuides();
@@ -832,7 +844,7 @@
     data = clone(s.data);
     layout = clone(s.layout);
     if (!layout.sectionGaps) layout.sectionGaps = {};
-    page.innerHTML = s.markup;
+    page.innerHTML = sanitize(s.markup);
     addSectionGuides();
     refreshRefs();
     applyLayout();
@@ -1307,6 +1319,24 @@
   }
   bindToolColor('text-color', 'text-color-swatch', 'foreColor');
   bindToolColor('highlight-color', 'highlight-swatch', 'hiliteColor');
+  const highlightTool = $('highlight-color').closest('.color-tool');
+  if (highlightTool) {
+    highlightTool.addEventListener('click', (e) => {
+      const sel = window.getSelection();
+      const hasSel = !!(sel && sel.rangeCount && !sel.isCollapsed && page.contains(sel.anchorNode));
+      if (!hasSel) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const node = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+      const isHighlighted = !!(node && node.style && node.style.backgroundColor);
+      const target = $('highlight-color').value;
+      if (isHighlighted) {
+        command('hiliteColor', 'transparent');
+      } else {
+        command('hiliteColor', target);
+      }
+    });
+  }
   $('add-link').addEventListener('click', () => {
     const url = prompt('Enter the link URL (https://…)');
     if (url) command('createLink', /^(https?:|mailto:)/i.test(url) ? url : 'https://' + url);
@@ -1702,7 +1732,7 @@
     localStorage.removeItem(key);
     data = clone(original);
     layout = { ...defaults, sectionGaps: {} };
-    page.innerHTML = pristineMarkup;
+    page.innerHTML = sanitize(pristineMarkup);
     render(data);
     refreshRefs();
     applyLayout();
@@ -1713,7 +1743,7 @@
   function resetContent() {
     if (!confirm('Reset the text content to the original cv? Your layout and formatting stay.')) return;
     data = clone(original);
-    page.innerHTML = pristineMarkup;
+    page.innerHTML = sanitize(pristineMarkup);
     render(data);
     refreshRefs();
     applyLayout();
@@ -1917,7 +1947,6 @@
     el(head, 'strong', '', 'Section order');
     el(head, 'span', '', 'Drag to reorder');
     const body = el(wrap, 'div', 'form-section-body');
-    el(body, 'p', 'order-note', 'Drag a section to move it in its column. The header stays fixed.');
     [
       ['main-column', 'Left column'],
       ['side-column', 'Right column'],
@@ -1981,6 +2010,18 @@
       });
       body.append(list);
     });
+    const addWrap = el(body, 'div', 'form-field');
+    const addLeft = document.createElement('button');
+    addLeft.type = 'button';
+    addLeft.className = 'btn primary small';
+    addLeft.textContent = 'Add section to left column';
+    addLeft.addEventListener('click', () => addCustomSection('main-column'));
+    const addRight = document.createElement('button');
+    addRight.type = 'button';
+    addRight.className = 'btn ghost small';
+    addRight.textContent = 'Add section to right column';
+    addRight.addEventListener('click', () => addCustomSection('side-column'));
+    addWrap.append(addLeft, addRight);
     return wrap;
   }
   function commitOrder(list, keepKey) {
@@ -2001,6 +2042,31 @@
       const row = [...document.querySelectorAll('.order-row')].find((r) => r.dataset.key === keepKey);
       if (row) row.focus();
     }
+  }
+  function addCustomSection(colClass) {
+    const col = page.querySelector('.' + colClass);
+    if (!col) return;
+    const sec = document.createElement('section');
+    sec.className = 'cv-section';
+    const h = document.createElement('h2');
+    h.contentEditable = 'true';
+    h.textContent = 'New section';
+    sec.append(h);
+    const wrap = document.createElement('div');
+    wrap.className = 'entry-list';
+    wrap.contentEditable = 'true';
+    const p = document.createElement('p');
+    p.className = 'body-copy';
+    p.textContent = 'Add content here.';
+    wrap.append(p);
+    sec.append(wrap);
+    col.append(sec);
+    addSectionGuides();
+    refreshRefs();
+    applyLayout();
+    save();
+    renderForm();
+    announce('Section added');
   }
   function renderForm() {
     root.replaceChildren();
@@ -2132,7 +2198,7 @@
       layout = { ...defaults, ...fileLayout, sectionGaps: { ...(fileLayout.sectionGaps || {}) } };
     if (fileMarkup) {
       data = clone(original);
-      page.innerHTML = fileMarkup;
+      page.innerHTML = sanitize(fileMarkup);
       const pn = page.querySelector('.page-number');
       if (pn) pn.remove();
       addSectionGuides();

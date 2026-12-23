@@ -67,13 +67,24 @@
 [data-theme="dark"] .btn.ghost:active {
   background: var(--surface);
 }
+[data-theme="dark"] .btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
 [data-theme="dark"] .btn.primary {
   color: #fff;
 }
-[data-theme="dark"] .side-tab.active {
+[data-theme="dark"] .side-tabs {
   background: var(--surface-2);
+}
+[data-theme="dark"] .side-tab {
+  color: var(--ink-2);
+}
+[data-theme="dark"] .side-tab.active {
+  background: var(--surface);
   color: var(--accent);
-  box-shadow: none;
+  box-shadow: 0 0 0 1px var(--line-2);
 }
 [data-theme="dark"] .side-tab:hover {
   color: var(--ink);
@@ -93,40 +104,6 @@
   color: var(--muted);
 }
 
-/* Keep the toolbar light in both themes */
-.formatbar,
-.formatbar .tool,
-.formatbar .tool-sep,
-.formatbar select,
-.formatbar #font-size {
-  background-color: #ffffff;
-  border-color: #e2e7ee;
-  color: #4d5b6e;
-}
-.formatbar .tool:hover {
-  background: #eef4fd;
-  color: #1b66c3;
-}
-.formatbar .tool.active {
-  background: #e3eefc;
-  color: #1b66c3;
-}
-.formatbar select,
-.formatbar #font-size {
-  background-color: #ffffff;
-  color: #2b3646;
-}
-.formatbar .tool-sep {
-  background: #e6eaf0;
-}
-
-/* Dark mode text contrast for the editor UI */
-[data-theme="dark"] .side-tab {
-  color: var(--muted);
-}
-[data-theme="dark"] .side-tab:hover {
-  color: var(--ink);
-}
 [data-theme="dark"] .card-head b,
 [data-theme="dark"] .form-section-head strong {
   color: var(--ink);
@@ -161,6 +138,16 @@
   border-color: var(--line-2);
   color: var(--muted);
 }
+[data-theme="dark"] .form-item-actions button:disabled {
+  background: var(--surface-2);
+  border-color: var(--line-2);
+  color: var(--muted-2);
+  opacity: 0.55;
+}
+[data-theme="dark"] .reset-param:hover,
+[data-theme="dark"] .form-item-actions button:hover {
+  color: var(--accent);
+}
 [data-theme="dark"] .form-add {
   background: var(--surface-2);
   border-color: var(--line-2);
@@ -180,10 +167,7 @@
 }
 [data-theme="dark"] .align-option,
 [data-theme="dark"] .font-size-menu button {
-  color: var(--ink-2);
-}
-[data-theme="dark"] .color-tool .color-glyph {
-  color: var(--ink-2);
+  color: #4d5b6e;
 }
 
 * {
@@ -231,6 +215,11 @@ button {
 }
 ::selection {
   background: #cfe2fb;
+  color: #111;
+}
+[data-theme="dark"] ::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
 }
 
 .icon-sprite {
@@ -653,11 +642,63 @@ button {
 }
 .side-scroll::-webkit-scrollbar-thumb {
   background: #cbd5e1;
-  border-radius: 8px;
-  border: 2px solid #fff;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 .side-scroll::-webkit-scrollbar-thumb:hover {
   background: #aab7c6;
+}
+
+.paper-stage,
+.export-list,
+.reset-list {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.paper-stage::-webkit-scrollbar,
+.export-list::-webkit-scrollbar,
+.reset-list::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.paper-stage::-webkit-scrollbar-track,
+.export-list::-webkit-scrollbar-track,
+.reset-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.paper-stage::-webkit-scrollbar-thumb,
+.export-list::-webkit-scrollbar-thumb,
+.reset-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.paper-stage::-webkit-scrollbar-thumb:hover,
+.export-list::-webkit-scrollbar-thumb:hover,
+.reset-list::-webkit-scrollbar-thumb:hover {
+  background: #aab7c6;
+  background-clip: padding-box;
+}
+
+[data-theme="dark"] .side-scroll,
+[data-theme="dark"] .paper-stage,
+[data-theme="dark"] .export-list,
+[data-theme="dark"] .reset-list {
+  scrollbar-color: var(--line-2) transparent;
+}
+[data-theme="dark"] .side-scroll::-webkit-scrollbar-thumb,
+[data-theme="dark"] .paper-stage::-webkit-scrollbar-thumb,
+[data-theme="dark"] .export-list::-webkit-scrollbar-thumb,
+[data-theme="dark"] .reset-list::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+}
+[data-theme="dark"] .side-scroll::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .paper-stage::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .export-list::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .reset-list::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-2);
 }
 
 .control-card,
@@ -1074,6 +1115,15 @@ select:focus {
   background: #f8fbff;
   box-shadow: 0 1px 2px rgba(20, 120, 212, 0.08);
 }
+[data-theme="dark"] .order-row:hover {
+  background: var(--surface);
+  border-color: var(--accent-line);
+}
+[data-theme="dark"] .order-row.dragging {
+  background: var(--surface-2);
+  color: var(--ink);
+  opacity: 0.75;
+}
 .order-row.dragging {
   opacity: 0.5;
   cursor: grabbing;
@@ -1118,7 +1168,7 @@ select:focus {
   min-height: 46px;
   padding: 6px 8px;
   margin-bottom: 12px;
-  background: var(--surface);
+  background: #ffffff;
   border: 1px solid #e2e7ee;
   border-radius: var(--radius);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -1884,6 +1934,58 @@ select:focus {
   font-size: 10pt;
 }
 
+.formatbar,
+[data-theme="dark"] .formatbar {
+  background: #ffffff;
+  border-color: #e2e7ee;
+  color: #4d5b6e;
+}
+.formatbar .tool,
+[data-theme="dark"] .formatbar .tool {
+  color: #4d5b6e;
+}
+.formatbar .tool:hover,
+[data-theme="dark"] .formatbar .tool:hover {
+  background: #eef4fd;
+  color: #1b66c3;
+}
+.formatbar .tool.active,
+[data-theme="dark"] .formatbar .tool.active {
+  background: #e3eefc;
+  color: #1b66c3;
+}
+.formatbar .tool:disabled,
+[data-theme="dark"] .formatbar .tool:disabled {
+  color: #4d5b6e;
+}
+.formatbar select,
+.formatbar #font-size,
+[data-theme="dark"] .formatbar select,
+[data-theme="dark"] .formatbar #font-size {
+  background: #ffffff;
+  border-color: #dde4ed;
+  color: #2b3646;
+}
+.formatbar .tool-sep,
+[data-theme="dark"] .formatbar .tool-sep {
+  background: #e6eaf0;
+}
+
+@media screen and (min-width: 901px) and (max-width: 1180px) {
+  .app {
+    grid-template-columns: 290px 8px minmax(0, 1fr);
+  }
+  .canvas-area {
+    padding: 14px 14px 10px;
+  }
+  .paper-stage {
+    padding: 16px;
+  }
+  .formatbar {
+    padding: 6px 8px;
+  }
+}
+
 @media screen and (max-width: 1000px) {
   .canvas-area {
     padding: 14px 14px 8px;
@@ -1908,7 +2010,7 @@ select:focus {
     bottom: 0;
     z-index: 50;
     width: auto;
-    max-height: min(64dvh, 620px);
+    max-height: min(58dvh, 560px);
     border: 0;
     border-top: 1px solid var(--line);
     border-radius: 16px 16px 0 0;
@@ -1936,6 +2038,9 @@ select:focus {
     flex: 1;
     min-height: 0;
     padding: 10px 10px 8px;
+  }
+  .app:not(.panel-hidden) .canvas-area {
+    padding-bottom: 86px;
   }
   .formatbar {
     margin-bottom: 10px;
