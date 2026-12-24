@@ -7,7 +7,7 @@
   let data = clone(original);
   const defaultPhoto = typeof window.CV_DEFAULT_PHOTO === 'string' ? window.CV_DEFAULT_PHOTO : '';
   const defaults = {
-    ver: 9,
+    ver: 11,
     sectionGaps: {},
     split: 70,
     gap: 6,
@@ -593,7 +593,18 @@
             layout.photo = defaultPhoto;
           layout.ver = 10;
         }
+        if (!(oldVer >= 11)) {
+          layout.split = Math.min(78, Math.max(50, Number(layout.split) || defaults.split));
+          layout.sideWidth = clampSide(layout.sideWidth);
+          if (window.innerWidth > 900) layout.sideHidden = false;
+          layout.ver = 11;
+        }
         layout.sectionGaps = { ...((s.layout && s.layout.sectionGaps) || {}) };
+        // Normalize corrupted layout values from older/invalid saved state.
+        layout.split = Math.min(78, Math.max(50, Number(layout.split) || defaults.split));
+        layout.sideWidth = clampSide(layout.sideWidth);
+        if (window.innerWidth > 900) layout.sideHidden = false;
+        layout.ver = 11;
         render(data);
         if (s.markup) page.innerHTML = sanitize(s.markup);
         const pn = page.querySelector('.page-number');
@@ -2464,6 +2475,8 @@
   if (fileLayout || fileMarkup) {
     if (fileLayout)
       layout = { ...defaults, ...fileLayout, sectionGaps: { ...(fileLayout.sectionGaps || {}) } };
+    layout.split = Math.min(78, Math.max(50, Number(layout.split) || defaults.split));
+    layout.sideWidth = clampSide(layout.sideWidth);
     if (fileMarkup) {
       data = clone(original);
       page.innerHTML = sanitize(fileMarkup);
@@ -2475,6 +2488,9 @@
     }
   }
   if (firstVisit && window.matchMedia('(max-width:900px)').matches) layout.sideHidden = true;
+  if (window.innerWidth > 900) layout.sideHidden = false;
+  layout.split = Math.min(78, Math.max(50, Number(layout.split) || defaults.split));
+  layout.sideWidth = clampSide(layout.sideWidth);
   applyLayout();
   save();
   applyFit();
