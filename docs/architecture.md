@@ -299,7 +299,7 @@ The main stylesheet containing all global and page-specific styles:
 - **Responsive** - Multi-breakpoint media queries (480, 640, 768, 1024px)
 - **Accessibility** - Skip link, focus-visible, reduced motion, `no-anim` fallback
 
-Inline `style` attributes are avoided because the Content-Security-Policy blocks them; sizing such as `.proj-btn svg` lives in CSS instead.
+Inline `style` attributes are avoided on most pages because the Content-Security-Policy blocks them; sizing such as `.proj-btn svg` lives in CSS instead. The CV editor and public resume pages are exceptions: they allow `'unsafe-inline'` in `style-src` because the rich-text editor stores and renders inline formatting styles. `script-src` stays strict everywhere.
 
 ### Page-specific Stylesheets
 
@@ -418,7 +418,7 @@ Inline `style` attributes are avoided because the Content-Security-Policy blocks
 - `rel="noopener"` on all external links with `target="_blank"`
 - Content-Security-Policy meta tag on all pages, including `img-src data:` for the noise overlay
 - Subresource Integrity (SHA-384) plus `crossorigin="anonymous"` on all CDN scripts
-- No inline style attributes, so `style-src` can stay strict without `unsafe-inline`
+- `style-src` stays strict (no `unsafe-inline`) on all pages except the CV editor and public resume, which need inline styles for rich-text markup; `script-src` is strict everywhere
 - No tracking scripts, analytics, or third-party cookies
 - All external resources use HTTPS
 - Guarded `localStorage` access so privacy modes cannot break the page
