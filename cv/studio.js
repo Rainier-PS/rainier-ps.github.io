@@ -7,7 +7,7 @@
   let data = clone(original);
   const defaultPhoto = typeof window.CV_DEFAULT_PHOTO === 'string' ? window.CV_DEFAULT_PHOTO : '';
   const defaults = {
-    ver: 11,
+    ver: 9,
     sectionGaps: {},
     split: 70,
     gap: 6,
@@ -593,18 +593,10 @@
             layout.photo = defaultPhoto;
           layout.ver = 10;
         }
-        if (!(oldVer >= 11)) {
-          layout.split = Math.min(78, Math.max(50, Number(layout.split) || defaults.split));
-          layout.sideWidth = clampSide(layout.sideWidth);
-          if (window.innerWidth > 900) layout.sideHidden = false;
-          layout.ver = 11;
-        }
         layout.sectionGaps = { ...((s.layout && s.layout.sectionGaps) || {}) };
-        // Normalize corrupted layout values from older/invalid saved state.
         layout.split = Math.min(78, Math.max(50, Number(layout.split) || defaults.split));
         layout.sideWidth = clampSide(layout.sideWidth);
         if (window.innerWidth > 900) layout.sideHidden = false;
-        layout.ver = 11;
         render(data);
         if (s.markup) page.innerHTML = sanitize(s.markup);
         const pn = page.querySelector('.page-number');
@@ -1921,7 +1913,6 @@
     else if (b.dataset.reset === 'format') resetFormatting();
     else if (b.dataset.reset === 'content') resetContent();
   });
-  // ---- Publish integration ----
   const publishToggle = $('publish-toggle'),
     publishList = $('publish-list'),
     publishStatus = $('publish-status');
@@ -1957,7 +1948,7 @@
     if (publishedUpdatedAt) parts.push(new Date(publishedUpdatedAt).toLocaleString());
     const diff = publishedSnapshot !== null && publishedSnapshot !== currentSnapshot();
     if (publishedVersion !== null) parts.push(diff ? 'Local draft differs' : 'In sync with published');
-    publishStatus.textContent = parts.join(' · ');
+    publishStatus.textContent = parts.join(' \u00b7 ');
   }
   function currentSnapshot() {
     try {
@@ -1989,10 +1980,14 @@
     }
   }
   async function doPublish() {
-    if (!authed) { openAuthModal(); announce('Login required to publish'); return; }
+    if (!authed) {
+      openAuthModal();
+      announce('Login required to publish');
+      return;
+    }
     const snapshot = currentSnapshot();
     if (!confirm('Publish the current CV to the public resume page?')) return;
-    if (publishStatus) publishStatus.textContent = 'Publishing…';
+    if (publishStatus) publishStatus.textContent = 'Publishing\u2026';
     try {
       const parsed = JSON.parse(snapshot);
       const res = await fetch('/api/cv/publish', {
@@ -2018,20 +2013,14 @@
       updatePublishStatusText();
     }
   }
-  // close publish menu on outside click / escape
-  const _origDocClick = null;
   document.addEventListener('click', (e) => {
-    if (publishList && !e.target.closest('.export-menu') && !publishList.hidden) {
-      // only close if not within publish menu
-      if (!e.target.closest('#publish-toggle')) closePublish();
-    }
+    if (publishList && !e.target.closest('.publish-menu') && !publishList.hidden) closePublish();
   });
-  // initial status load
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePublish();
+  });
   setTimeout(refreshPublishedStatus, 500);
-
-  // ---- Auth integration ----
   const authBtn = $('auth-btn'),
-    authStatus = $('auth-status'),
     authModal = $('auth-modal'),
     authPassword = $('auth-password'),
     authError = $('auth-error'),
@@ -2041,7 +2030,6 @@
   function setAuthed(v) {
     authed = !!v;
     if (authBtn) authBtn.textContent = authed ? 'Logout' : 'Login';
-    if (authStatus) authStatus.textContent = authed ? 'Logged in' : 'Not logged in';
   }
   async function checkSession() {
     try {
@@ -2055,15 +2043,27 @@
   function openAuthModal() {
     if (!authModal) return;
     authModal.hidden = false;
-    if (authPassword) { authPassword.value = ''; authPassword.focus(); }
-    if (authError) { authError.hidden = true; authError.textContent = ''; }
+    if (authPassword) {
+      authPassword.value = '';
+      authPassword.focus();
+    }
+    if (authError) {
+      authError.hidden = true;
+      authError.textContent = '';
+    }
   }
   function closeAuthModal() {
     if (authModal) authModal.hidden = true;
   }
   async function submitLogin() {
     const pw = authPassword ? authPassword.value : '';
-    if (!pw) { if (authError) { authError.textContent = 'Password required'; authError.hidden = false; } return; }
+    if (!pw) {
+      if (authError) {
+        authError.textContent = 'Password required';
+        authError.hidden = false;
+      }
+      return;
+    }
     if (authSubmit) authSubmit.disabled = true;
     try {
       const res = await fetch('/api/auth/login', {
@@ -2075,7 +2075,10 @@
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) {
         const msg = (json && json.error) || ('HTTP ' + res.status);
-        if (authError) { authError.textContent = 'Login failed: ' + msg; authError.hidden = false; }
+        if (authError) {
+          authError.textContent = 'Login failed: ' + msg;
+          authError.hidden = false;
+        }
         setAuthed(false);
         return;
       }
@@ -2083,7 +2086,10 @@
       setAuthed(true);
       announce('Logged in');
     } catch (e) {
-      if (authError) { authError.textContent = 'Network error'; authError.hidden = false; }
+      if (authError) {
+        authError.textContent = 'Network error';
+        authError.hidden = false;
+      }
     } finally {
       if (authSubmit) authSubmit.disabled = false;
     }
@@ -2097,11 +2103,14 @@
   }
   if (authBtn) {
     authBtn.addEventListener('click', () => {
-      if (authed) doLogout(); else openAuthModal();
+      if (authed) doLogout();
+      else openAuthModal();
     });
   }
   if (authCancel) authCancel.addEventListener('click', closeAuthModal);
-  if (authModal) authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
+  if (authModal) authModal.addEventListener('click', (e) => {
+    if (e.target === authModal) closeAuthModal();
+  });
   if (authSubmit) authSubmit.addEventListener('click', submitLogin);
   if (authPassword) {
     authPassword.addEventListener('keydown', (e) => {
@@ -2109,13 +2118,7 @@
       if (e.key === 'Escape') closeAuthModal();
     });
   }
-  // gate publish on auth
-  const _origDoPublish = doPublish;
-  // wrap: check auth before proceeding
-  // We'll patch by redefining doPublish via closure override is not possible; instead add guard inside original? 
-  // Simpler: check auth at start of doPublish by monkey? doPublish is const function expression assigned? It's `async function doPublish()` declaration, hoisted. We'll add guard by editing separately.
   checkSession();
-
   const sideTabs = [...document.querySelectorAll('.side-tab')];
   function selectTab(tab) {
     sideTabs.forEach((x) => {
@@ -2475,8 +2478,6 @@
   if (fileLayout || fileMarkup) {
     if (fileLayout)
       layout = { ...defaults, ...fileLayout, sectionGaps: { ...(fileLayout.sectionGaps || {}) } };
-    layout.split = Math.min(78, Math.max(50, Number(layout.split) || defaults.split));
-    layout.sideWidth = clampSide(layout.sideWidth);
     if (fileMarkup) {
       data = clone(original);
       page.innerHTML = sanitize(fileMarkup);
@@ -2488,9 +2489,9 @@
     }
   }
   if (firstVisit && window.matchMedia('(max-width:900px)').matches) layout.sideHidden = true;
-  if (window.innerWidth > 900) layout.sideHidden = false;
   layout.split = Math.min(78, Math.max(50, Number(layout.split) || defaults.split));
   layout.sideWidth = clampSide(layout.sideWidth);
+  if (window.innerWidth > 900) layout.sideHidden = false;
   applyLayout();
   save();
   applyFit();
