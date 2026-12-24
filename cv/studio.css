@@ -646,6 +646,7 @@ button {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: 12px 14px 16px;
   scrollbar-width: thin;
@@ -1449,6 +1450,7 @@ select:focus {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   display: flex;
   justify-content: center;
