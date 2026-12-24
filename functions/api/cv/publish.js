@@ -1,4 +1,4 @@
-import { verifyAccessJwt } from '../../_lib/auth.js';
+import { isAuthenticated } from '../../_lib/auth.js';
 import { validatePublishPayload } from '../../_lib/validation.js';
 import { publishCv } from '../../_lib/cv-storage.js';
 
@@ -37,10 +37,10 @@ export async function onRequest(context) {
     }
   }
 
-  // Authentication.
-  const auth = await verifyAccessJwt(request, env);
-  if (!auth.ok) {
-    return json({ error: 'unauthorized', reason: auth.error }, 401);
+  // Authentication (session cookie).
+  const authed = await isAuthenticated(request, env);
+  if (!authed) {
+    return json({ error: 'unauthorized' }, 401);
   }
 
   const contentType = request.headers.get('Content-Type') || '';
@@ -65,7 +65,7 @@ export async function onRequest(context) {
       success: true,
       version: result.version,
       updated_at: result.updated_at,
-      published_by: auth.email,
+      published_by: 'owner',
     });
   } catch (e) {
     return json({ error: 'storage_error' }, 500);

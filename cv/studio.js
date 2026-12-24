@@ -1978,6 +1978,7 @@
     }
   }
   async function doPublish() {
+    if (!authed) { openAuthModal(); announce('Login required to publish'); return; }
     const snapshot = currentSnapshot();
     if (!confirm('Publish the current CV to the public resume page?')) return;
     if (publishStatus) publishStatus.textContent = 'Publishing…';
@@ -2016,6 +2017,92 @@
   });
   // initial status load
   setTimeout(refreshPublishedStatus, 500);
+
+  // ---- Auth integration ----
+  const authBtn = $('auth-btn'),
+    authStatus = $('auth-status'),
+    authModal = $('auth-modal'),
+    authPassword = $('auth-password'),
+    authError = $('auth-error'),
+    authCancel = $('auth-cancel'),
+    authSubmit = $('auth-submit');
+  let authed = false;
+  function setAuthed(v) {
+    authed = !!v;
+    if (authBtn) authBtn.textContent = authed ? 'Logout' : 'Login';
+    if (authStatus) authStatus.textContent = authed ? 'Logged in' : 'Not logged in';
+  }
+  async function checkSession() {
+    try {
+      const res = await fetch('/api/auth/session', { cache: 'no-store', credentials: 'include' });
+      const json = await res.json().catch(() => ({}));
+      setAuthed(!!(json && json.authenticated));
+    } catch (e) {
+      setAuthed(false);
+    }
+  }
+  function openAuthModal() {
+    if (!authModal) return;
+    authModal.hidden = false;
+    if (authPassword) { authPassword.value = ''; authPassword.focus(); }
+    if (authError) { authError.hidden = true; authError.textContent = ''; }
+  }
+  function closeAuthModal() {
+    if (authModal) authModal.hidden = true;
+  }
+  async function submitLogin() {
+    const pw = authPassword ? authPassword.value : '';
+    if (!pw) { if (authError) { authError.textContent = 'Password required'; authError.hidden = false; } return; }
+    if (authSubmit) authSubmit.disabled = true;
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ password: pw }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        const msg = (json && json.error) || ('HTTP ' + res.status);
+        if (authError) { authError.textContent = 'Login failed: ' + msg; authError.hidden = false; }
+        setAuthed(false);
+        return;
+      }
+      closeAuthModal();
+      setAuthed(true);
+      announce('Logged in');
+    } catch (e) {
+      if (authError) { authError.textContent = 'Network error'; authError.hidden = false; }
+    } finally {
+      if (authSubmit) authSubmit.disabled = false;
+    }
+  }
+  async function doLogout() {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch (e) {}
+    setAuthed(false);
+    announce('Logged out');
+  }
+  if (authBtn) {
+    authBtn.addEventListener('click', () => {
+      if (authed) doLogout(); else openAuthModal();
+    });
+  }
+  if (authCancel) authCancel.addEventListener('click', closeAuthModal);
+  if (authSubmit) authSubmit.addEventListener('click', submitLogin);
+  if (authPassword) {
+    authPassword.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitLogin();
+      if (e.key === 'Escape') closeAuthModal();
+    });
+  }
+  // gate publish on auth
+  const _origDoPublish = doPublish;
+  // wrap: check auth before proceeding
+  // We'll patch by redefining doPublish via closure override is not possible; instead add guard inside original? 
+  // Simpler: check auth at start of doPublish by monkey? doPublish is const function expression assigned? It's `async function doPublish()` declaration, hoisted. We'll add guard by editing separately.
+  checkSession();
 
   const sideTabs = [...document.querySelectorAll('.side-tab')];
   function selectTab(tab) {

@@ -1,6 +1,6 @@
 # Cloudflare Pages configuration for the CV publishing system.
 # D1 bindings are defined here per environment.
-# ACCESS_TEAM_DOMAIN and ACCESS_AUD are not stored here. Set them as
+# ADMIN_PASSWORD_HASH and SESSION_SECRET are not stored here. Set them as
 # encrypted secrets in the Cloudflare Pages dashboard for both Production
 # and Preview so their real values stay environment-specific.
 

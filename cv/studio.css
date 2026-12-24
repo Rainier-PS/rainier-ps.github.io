@@ -2351,3 +2351,39 @@ select:focus {
     outline: none !important;
   }
 }
+
+/* Auth modal */
+.auth-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.auth-modal[hidden] { display: none; }
+.auth-modal-card {
+  background: var(--surface, #1a1a22);
+  color: var(--text, #eeeef3);
+  border: 1px solid var(--border, rgba(255,255,255,0.07));
+  border-radius: 12px;
+  padding: 20px;
+  width: 320px;
+  max-width: 90vw;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+.auth-modal-card h2 { margin: 0 0 8px; font-size: 18px; }
+.auth-modal-hint { margin: 0 0 12px; font-size: 13px; opacity: 0.7; }
+.auth-modal-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(255,255,255,0.15));
+  background: rgba(0,0,0,0.2);
+  color: inherit;
+  margin-bottom: 10px;
+}
+.auth-modal-error { color: #ff6b6b; font-size: 13px; margin-bottom: 10px; }
+.auth-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }

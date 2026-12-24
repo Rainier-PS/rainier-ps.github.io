@@ -15,8 +15,8 @@ Check out this site live at: [Live Site](https://rainier-ps.github.io/)!
 - The editor stores drafts in `localStorage` under `rainier-cv-editor-v3`. Drafts stay local until you publish.
 - CV content lives in `data/cv-data.js`. The default headshot lives in `data/photo-default.js`.
 - Publishing:
-  - Cloudflare Access must protect `/cv/*` and `/api/cv/publish`.
-  1. Open `/cv/` in a browser (Cloudflare Access protected).
+  - Owner login protects publishing. Open `/cv/`, click Login, enter the admin password.
+  1. Open `/cv/` in a browser.
   2. Edit the CV. Changes autosave locally.
   3. Click **Publish** and confirm. The current CV is sent to the backend and stored in D1.
   4. The public resume updates to the new version.

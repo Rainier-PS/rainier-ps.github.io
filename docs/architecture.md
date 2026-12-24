@@ -507,7 +507,7 @@ The CV editor at `/cv/` now supports publishing the current CV to a public resum
 ```
 /functions/
   _lib/
-    auth.js          # Cloudflare Access JWT verification
+    auth.js          # Password hashing, session tokens, rate limiting
     validation.js    # Payload validation and HTML sanitization
     cv-storage.js    # D1 read/write helpers
   api/
@@ -523,7 +523,10 @@ The CV editor at `/cv/` now supports publishing the current CV to a public resum
 ### API
 
 - `GET /api/cv/public` — returns the latest published CV (or `{ published: false }`).
-- `POST /api/cv/publish` — requires Cloudflare Access JWT. Accepts `{ data, markup, layout }`. Stores in D1, increments version.
+- `POST /api/cv/publish` — requires a valid session cookie. Accepts `{ data, markup, layout }`. Stores in D1, increments version.
+- `POST /api/auth/login` — verifies the admin password and sets a signed session cookie.
+- `POST /api/auth/logout` — clears the session cookie.
+- `GET /api/auth/session` — returns `{ authenticated: boolean }`.
 
 ### D1 Schema
 
@@ -546,11 +549,13 @@ CREATE TABLE IF NOT EXISTS cv_publications (
 - Production branch `main` → `rainier-cv-production`
 - Preview branch `feature/cv-publishing` → `rainier-cv-preview`
 
-### Cloudflare Access
+### Owner Authentication (password-based)
 
-- Protects `/cv/*` and `/api/cv/publish`.
-- Publish function verifies the `Cf-Access-Jwt-Assertion` JWT (RS256) using the team JWKS.
-- Required env vars: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`.
+- No Cloudflare Access. The editor at `/cv/` is reachable; publishing requires a session.
+- Password is stored only as `ADMIN_PASSWORD_HASH` (PBKDF2-HMAC-SHA256, 600000 iterations).
+- Sessions are signed, expiring cookies (`cv_session`): HttpOnly, Secure (in production), SameSite=Strict, Path=/, 24h expiry.
+- Login rate limiting: 5 failed attempts per 15 minutes per IP (D1 `login_attempts`).
+- Required env vars/secrets: `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`.
 
 ### Environment Separation
 
@@ -565,30 +570,27 @@ Preview publishing writes only to `rainier-cv-preview`. Production is never touc
 
 PDF export still uses `window.print()`. The public resume also provides a print action.
 
-### Cloudflare Access Setup (Manual)
+### Owner Authentication Setup (Manual)
 
-1. Open Cloudflare Zero Trust.
-2. Create a Self-hosted Access application.
-3. Set the application domain to `rainier-ps.pages.dev`.
-4. Add paths `/cv/*` and `/api/cv/publish`.
-5. Create an Allow policy for the owner identity (for example, your email).
-6. Copy the application audience (AUD) and team domain.
-7. Set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in Cloudflare Pages for both Production and Preview.
-8. Test that an unauthenticated browser is redirected away from `/cv/` and `/api/cv/publish`.
-
-The publish Function verifies the `Cf-Access-Jwt-Assertion` JWT server-side with RS256, the official JWKS, issuer, audience, and expiry.
+1. Generate a password hash: `node scripts/hash-password.js` (enter the password privately).
+2. Generate a session secret: `openssl rand -base64 32` (or `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`).
+3. In Cloudflare Pages, for both Production and Preview, add encrypted secrets:
+   - `ADMIN_PASSWORD_HASH` = the generated hash
+   - `SESSION_SECRET` = the generated secret
+4. Redeploy. Open `/cv/`, click Login, enter the password, then Publish.
+5. Test that publishing without a session returns 401 and the public resume stays public.
 
 ### Environment and Secrets
 
 - `CV_DB` is a Pages binding defined in `wrangler.toml`, not a secret.
-- `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are read from the environment. Because `wrangler.toml` is the source of truth for plain vars, set them as encrypted secrets in the Cloudflare Pages dashboard for both Production and Preview, or add them to `wrangler.toml` if the real values are meant to be committed. Do not invent values.
+- `ADMIN_PASSWORD_HASH` and `SESSION_SECRET` are encrypted secrets. Set them in the Cloudflare Pages dashboard for both Production and Preview. Do not commit them.
 - Do not commit local `.dev.vars`.
 
 ### Local Development
 
 ```bash
 cp .dev.vars.example .dev.vars
-# edit .dev.vars for your Access test values
+# set ADMIN_PASSWORD_HASH and SESSION_SECRET in .dev.vars
 npx wrangler pages dev . --d1 "CV_DB=rainier-cv-preview"
 ```
 
