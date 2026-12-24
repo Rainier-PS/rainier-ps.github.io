@@ -2090,6 +2090,7 @@
     });
   }
   if (authCancel) authCancel.addEventListener('click', closeAuthModal);
+  if (authModal) authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
   if (authSubmit) authSubmit.addEventListener('click', submitLogin);
   if (authPassword) {
     authPassword.addEventListener('keydown', (e) => {

@@ -2361,29 +2361,31 @@ select:focus {
   align-items: center;
   justify-content: center;
   z-index: 1000;
+  overflow: auto;
+  padding: 16px;
 }
-.auth-modal[hidden] { display: none; }
+.auth-modal[hidden] { display: none !important; }
 .auth-modal-card {
-  background: var(--surface, #1a1a22);
-  color: var(--text, #eeeef3);
-  border: 1px solid var(--border, rgba(255,255,255,0.07));
+  background: var(--surface, #ffffff);
+  color: var(--ink, #1b2635);
+  border: 1px solid var(--line, #e3e8ef);
   border-radius: 12px;
   padding: 20px;
   width: 320px;
   max-width: 90vw;
   box-shadow: 0 10px 40px rgba(0,0,0,0.4);
 }
-.auth-modal-card h2 { margin: 0 0 8px; font-size: 18px; }
-.auth-modal-hint { margin: 0 0 12px; font-size: 13px; opacity: 0.7; }
+.auth-modal-card h2 { margin: 0 0 8px; font-size: 18px; color: var(--ink, #1b2635); }
+.auth-modal-hint { margin: 0 0 12px; font-size: 13px; color: var(--muted, #6b7889); }
 .auth-modal-card input {
   width: 100%;
   box-sizing: border-box;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid var(--border, rgba(255,255,255,0.15));
-  background: rgba(0,0,0,0.2);
-  color: inherit;
+  border: 1px solid var(--line, #e3e8ef);
+  background: var(--surface-2, #f6f8fb);
+  color: var(--ink, #1b2635);
   margin-bottom: 10px;
 }
-.auth-modal-error { color: #ff6b6b; font-size: 13px; margin-bottom: 10px; }
+.auth-modal-error { color: #c0392b; font-size: 13px; margin-bottom: 10px; }
 .auth-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
