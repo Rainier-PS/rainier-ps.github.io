@@ -1,0 +1,8 @@
+# Cloudflare Pages configuration for the CV publishing system.
+# Bindings for D1 and Cloudflare Access variables are configured in the
+# Cloudflare Pages dashboard for Production and Preview (see docs/architecture.md).
+# Do not put real database IDs or Access values in this file.
+
+name = "rainier-ps"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-17"

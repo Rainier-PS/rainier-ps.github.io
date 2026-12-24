@@ -8,15 +8,18 @@ Check out this site live at: [Live Site](https://rainier-ps.github.io/)!
 
 ## CV
 
-- The hero **CV** button downloads `files/Rainier-Pearson-Saputra-CV.pdf`.
-- The terminal also serves the CV at `~/cv`. Run `open cv` or `cat cv` to open it.
+- The hero **CV** button opens the public resume at `/resume/`.
+- The terminal also opens the public resume at `~/cv`. Run `open cv` or `cat cv`.
+- The public resume shows only the latest published CV: `https://rainier-ps.pages.dev/resume/`
 - The CV editor is hidden at `/cv/`. It is not linked from the site, has `noindex`, and is blocked in `robots.txt`.
-- The editor stores drafts in `localStorage`, so changes stay in your local browser until you export them.
+- The editor stores drafts in `localStorage` under `rainier-cv-editor-v3`. Drafts stay local until you publish.
 - CV content lives in `data/cv-data.js`. The default headshot lives in `data/photo-default.js`.
-- To publish edits:
-  1. Open `/cv/` in a browser.
-  2. Edit the CV.
-  3. Choose **Export → PDF document (.pdf)** and save the file as `files/Rainier-Pearson-Saputra-CV.pdf`.
-  4. Choose **Export → Data file (.js)** and save the file as `data/cv-data.js`.
-  5. Commit and push both files.
+- Publishing:
+  - Cloudflare Access must protect `/cv/*` and `/api/cv/publish`.
+  1. Open `/cv/` in a browser (Cloudflare Access protected).
+  2. Edit the CV. Changes autosave locally.
+  3. Click **Publish** and confirm. The current CV is sent to the backend and stored in D1.
+  4. The public resume updates to the new version.
+- Export (PDF, Word, etc.) remains separate from Publish and is unchanged.
+- The old PDF `files/Rainier-Pearson-Saputra-CV.pdf` is kept as a fallback.
 - If you rename the editor folder, update the path in `robots.txt` and `docs/architecture.md`.

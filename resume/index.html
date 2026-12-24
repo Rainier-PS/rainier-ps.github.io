@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rainier Pearson Saputra — CV</title>
+<meta name="description" content="Published CV of Rainier Pearson Saputra.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rainier-ps.pages.dev/resume/">
+<link rel="icon" href="../images/site/Rainier%20Pearson%20Saputra-Favicon.svg" type="image/svg+xml">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; base-uri 'self'; form-action 'self'">
+<link rel="stylesheet" href="../cv/studio.css">
+<link rel="stylesheet" href="resume.css">
+</head>
+<body>
+<header class="resume-bar">
+  <a class="resume-brand" href="../index.html">Rainier Pearson Saputra</a>
+  <div class="resume-actions">
+    <button id="print-btn" type="button" class="resume-btn">Print / Save PDF</button>
+  </div>
+</header>
+<main class="resume-stage" id="resume-stage">
+  <div id="loading" class="resume-state">Loading published CV…</div>
+  <div id="empty" class="resume-state" hidden>No CV has been published yet.</div>
+  <div id="error" class="resume-state" hidden>Could not load the published CV.</div>
+  <div class="paper-wrap" id="paper-wrap" hidden>
+    <main id="cv" class="cv-page" aria-label="CV" tabindex="-1"></main>
+  </div>
+</main>
+<script src="resume.js"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@
   var USER = 'rainier';
   var HOST = 'portfolio';
   var HOME = '/home/' + USER;
-  var CV_PDF = 'files/Rainier-Pearson-Saputra-CV.pdf';
+  var CV_RESUME = 'resume/';
   var cwd = HOME;
   var history = [];
   var historyIndex = -1;
@@ -501,11 +501,11 @@
   };
 
   function openPdf() {
-    var win = window.open(CV_PDF, '_blank');
+    var win = window.open(CV_RESUME, '_blank');
     if (win) {
       win.opener = null;
     } else {
-      window.location.href = CV_PDF;
+      window.location.href = CV_RESUME;
     }
   }
 

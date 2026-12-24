@@ -527,6 +527,7 @@
   function save() {
     saveLocal();
     if (!isRestoring) pushHistory(false);
+    updatePublishStatusText();
   }
   function restore() {
     if (!pristineMarkup) pristineMarkup = page.innerHTML;
@@ -1909,6 +1910,113 @@
     else if (b.dataset.reset === 'format') resetFormatting();
     else if (b.dataset.reset === 'content') resetContent();
   });
+  // ---- Publish integration ----
+  const publishToggle = $('publish-toggle'),
+    publishList = $('publish-list'),
+    publishStatus = $('publish-status');
+  let publishedVersion = null,
+    publishedUpdatedAt = null,
+    publishedSnapshot = null;
+  function closePublish() {
+    if (publishList) publishList.hidden = true;
+    if (publishToggle) publishToggle.setAttribute('aria-expanded', 'false');
+  }
+  if (publishToggle && publishList) {
+    publishToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = publishList.hidden;
+      closeExport();
+      closeReset();
+      publishList.hidden = !open;
+      publishToggle.setAttribute('aria-expanded', String(open));
+    });
+    publishList.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-publish]');
+      if (!b) return;
+      const t = b.dataset.publish;
+      closePublish();
+      if (t === 'publish') doPublish();
+      else if (t === 'status') refreshPublishedStatus();
+    });
+  }
+  function updatePublishStatusText() {
+    if (!publishStatus) return;
+    const parts = [];
+    if (publishedVersion !== null) parts.push('Published v' + publishedVersion);
+    if (publishedUpdatedAt) parts.push(new Date(publishedUpdatedAt).toLocaleString());
+    const diff = publishedSnapshot !== null && publishedSnapshot !== currentSnapshot();
+    if (publishedVersion !== null) parts.push(diff ? 'Local draft differs' : 'In sync with published');
+    publishStatus.textContent = parts.join(' · ');
+  }
+  function currentSnapshot() {
+    try {
+      return JSON.stringify({ data, markup: collectMarkup(), layout });
+    } catch (e) {
+      return '';
+    }
+  }
+  async function refreshPublishedStatus() {
+    try {
+      const res = await fetch('/api/cv/public', { cache: 'no-store' });
+      if (!res.ok) throw new Error('http ' + res.status);
+      const json = await res.json();
+      if (!json.published) {
+        publishedVersion = null;
+        publishedUpdatedAt = null;
+        publishedSnapshot = null;
+        updatePublishStatusText();
+        announce('No published CV yet');
+        return;
+      }
+      publishedVersion = json.version;
+      publishedUpdatedAt = json.updated_at;
+      publishedSnapshot = JSON.stringify({ data: json.data, markup: json.markup, layout: json.layout });
+      updatePublishStatusText();
+      announce('Published status refreshed');
+    } catch (e) {
+      announce('Could not refresh published status');
+    }
+  }
+  async function doPublish() {
+    const snapshot = currentSnapshot();
+    if (!confirm('Publish the current CV to the public resume page?')) return;
+    if (publishStatus) publishStatus.textContent = 'Publishing…';
+    try {
+      const parsed = JSON.parse(snapshot);
+      const res = await fetch('/api/cv/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(parsed),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        const msg = (json && (json.error || (json.details && json.details.join(', ')))) || ('HTTP ' + res.status);
+        announce('Publish failed: ' + msg);
+        updatePublishStatusText();
+        return;
+      }
+      publishedVersion = json.version;
+      publishedUpdatedAt = json.updated_at;
+      publishedSnapshot = snapshot;
+      updatePublishStatusText();
+      announce('Published successfully (v' + json.version + ')');
+    } catch (e) {
+      announce('Publish failed: ' + (e && e.message ? e.message : 'network error'));
+      updatePublishStatusText();
+    }
+  }
+  // close publish menu on outside click / escape
+  const _origDocClick = null;
+  document.addEventListener('click', (e) => {
+    if (publishList && !e.target.closest('.export-menu') && !publishList.hidden) {
+      // only close if not within publish menu
+      if (!e.target.closest('#publish-toggle')) closePublish();
+    }
+  });
+  // initial status load
+  setTimeout(refreshPublishedStatus, 500);
+
   const sideTabs = [...document.querySelectorAll('.side-tab')];
   function selectTab(tab) {
     sideTabs.forEach((x) => {

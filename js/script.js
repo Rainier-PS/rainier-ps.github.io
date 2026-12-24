@@ -7,22 +7,26 @@ function readStoredMotion() {
 const prefersReducedMotion = readStoredMotion() === 'off';
 document.documentElement.dataset.motion = prefersReducedMotion ? 'off' : 'on';
 
-const CV_PDF = 'files/Rainier-Pearson-Saputra-CV.pdf';
+const CV_RESUME = 'resume/';
 
 function initCVCard() {
   const heroCV = document.getElementById('heroCV');
   if (heroCV) {
-    heroCV.href = CV_PDF;
-    heroCV.setAttribute('download', 'Rainier-Pearson-Saputra-CV.pdf');
+    heroCV.href = CV_RESUME;
+    heroCV.removeAttribute('download');
     heroCV.classList.remove('btn-disabled');
     heroCV.removeAttribute('title');
+    heroCV.setAttribute('target', '_blank');
+    heroCV.setAttribute('rel', 'noopener');
     const heroSpan = heroCV.querySelector('span');
-    if (heroSpan) heroSpan.textContent = 'Download CV';
+    if (heroSpan) heroSpan.textContent = 'View CV';
   }
   const link = document.getElementById('cvLink');
   if (link) {
-    link.href = CV_PDF;
-    link.setAttribute('download', 'Rainier-Pearson-Saputra-CV.pdf');
+    link.href = CV_RESUME;
+    link.removeAttribute('download');
+    link.setAttribute('target', '_blank');
+    link.setAttribute('rel', 'noopener');
     link.dataset.state = 'ready';
     const label = link.querySelector('.contact-card-label');
     if (label) label.textContent = 'CV';

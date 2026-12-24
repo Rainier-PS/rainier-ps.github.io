@@ -451,6 +451,17 @@ button {
   position: relative;
 }
 #reset-toggle,
+.publish-status {
+  align-self: center;
+  font-size: 11px;
+  color: #6b7889;
+  margin-left: 8px;
+  white-space: nowrap;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#reset-toggle,
 #export-toggle {
   display: inline-flex;
   align-items: center;

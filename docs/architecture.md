@@ -493,3 +493,103 @@ To add content, edit the relevant JSON file in `/data/`:
 - Export **PDF document (.pdf)** and save it as `files/Rainier-Pearson-Saputra-CV.pdf`.
 - Export **Data file (.js)** and save it as `data/cv-data.js`.
 - If you rename the editor folder, update the `Disallow` rule in `robots.txt` and this document.
+
+---
+
+## CV Publishing System (Cloudflare Pages)
+
+### Overview
+
+The CV editor at `/cv/` now supports publishing the current CV to a public resume page at `/resume/`. Publishing is explicit and authenticated; drafts stay in `localStorage`.
+
+### File Structure
+
+```
+/functions/
+  _lib/
+    auth.js          # Cloudflare Access JWT verification
+    validation.js    # Payload validation and HTML sanitization
+    cv-storage.js    # D1 read/write helpers
+  api/
+    cv/
+      public.js     # GET /api/cv/public
+      publish.js    # POST /api/cv/publish
+/resume/
+  index.html        # Public resume page
+  resume.css
+  resume.js
+```
+
+### API
+
+- `GET /api/cv/public` — returns the latest published CV (or `{ published: false }`).
+- `POST /api/cv/publish` — requires Cloudflare Access JWT. Accepts `{ data, markup, layout }`. Stores in D1, increments version.
+
+### D1 Schema
+
+```sql
+CREATE TABLE IF NOT EXISTS cv_publications (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  payload TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1
+);
+```
+
+### D1 Bindings
+
+- Binding name: `CV_DB`
+- Production branch `main` → `rainier-cv-production`
+- Preview branch `feature/cv-publishing` → `rainier-cv-preview`
+
+### Cloudflare Access
+
+- Protects `/cv/*` and `/api/cv/publish`.
+- Publish function verifies the `Cf-Access-Jwt-Assertion` JWT (RS256) using the team JWKS.
+- Required env vars: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`.
+
+### Environment Separation
+
+Preview publishing writes only to `rainier-cv-preview`. Production is never touched by preview tests.
+
+### Local Draft Behavior
+
+- Autosave to `localStorage` key `rainier-cv-editor-v3`.
+- Publishing does not clear local drafts.
+
+### PDF Limitations
+
+PDF export still uses `window.print()`. The public resume also provides a print action.
+
+### Cloudflare Access Setup (Manual)
+
+1. Open Cloudflare Zero Trust.
+2. Create a Self-hosted Access application.
+3. Set the application domain to `rainier-ps.pages.dev`.
+4. Add paths `/cv/*` and `/api/cv/publish`.
+5. Create an Allow policy for the owner identity (for example, your email).
+6. Copy the application audience (AUD) and team domain.
+7. Set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in Cloudflare Pages for both Production and Preview.
+8. Test that an unauthenticated browser is redirected away from `/cv/` and `/api/cv/publish`.
+
+The publish Function verifies the `Cf-Access-Jwt-Assertion` JWT server-side with RS256, the official JWKS, issuer, audience, and expiry.
+
+### Environment and Secrets
+
+- `CV_DB` is a Pages binding, not a secret.
+- `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are non-secret variables, but they must be set in the dashboard.
+- Do not commit real database IDs, Access values, or local `.dev.vars`.
+
+### Local Development
+
+```bash
+cp .dev.vars.example .dev.vars
+# edit .dev.vars for your Access test values
+npx wrangler pages dev . --d1 "CV_DB=rainier-cv-preview"
+```
+
+### Rollback
+
+- Revert the Git commit on `feature/cv-publishing` and redeploy the Preview.
+- To roll back Production, revert on `main` only after the change has been tested and approved.
+- D1 keeps one publication row with `id = 1`; restoring an older CV requires publishing a previous data file again or restoring from a database backup.
