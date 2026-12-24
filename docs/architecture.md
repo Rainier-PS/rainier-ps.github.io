@@ -539,6 +539,10 @@ CREATE TABLE IF NOT EXISTS cv_publications (
 ### D1 Bindings
 
 - Binding name: `CV_DB`
+- Configured in `wrangler.toml`:
+  - Top-level (local dev default): `rainier-cv-preview`
+  - `[env.preview]`: `rainier-cv-preview` (ID `7105124a-2548-4744-ad95-1fcb5727b11c`)
+  - `[env.production]`: `rainier-cv-production` (ID `d6709666-530a-4d6a-b015-e28194ff2c40`)
 - Production branch `main` → `rainier-cv-production`
 - Preview branch `feature/cv-publishing` → `rainier-cv-preview`
 
@@ -576,9 +580,9 @@ The publish Function verifies the `Cf-Access-Jwt-Assertion` JWT server-side with
 
 ### Environment and Secrets
 
-- `CV_DB` is a Pages binding, not a secret.
-- `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are non-secret variables, but they must be set in the dashboard.
-- Do not commit real database IDs, Access values, or local `.dev.vars`.
+- `CV_DB` is a Pages binding defined in `wrangler.toml`, not a secret.
+- `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are read from the environment. Because `wrangler.toml` is the source of truth for plain vars, set them as encrypted secrets in the Cloudflare Pages dashboard for both Production and Preview, or add them to `wrangler.toml` if the real values are meant to be committed. Do not invent values.
+- Do not commit local `.dev.vars`.
 
 ### Local Development
 

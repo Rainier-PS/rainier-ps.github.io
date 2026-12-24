@@ -1,8 +1,27 @@
 # Cloudflare Pages configuration for the CV publishing system.
-# Bindings for D1 and Cloudflare Access variables are configured in the
-# Cloudflare Pages dashboard for Production and Preview (see docs/architecture.md).
-# Do not put real database IDs or Access values in this file.
+# D1 bindings are defined here per environment.
+# ACCESS_TEAM_DOMAIN and ACCESS_AUD are not stored here. Set them as
+# encrypted secrets in the Cloudflare Pages dashboard for both Production
+# and Preview so their real values stay environment-specific.
 
 name = "rainier-ps"
 pages_build_output_dir = "."
 compatibility_date = "2026-12-17"
+
+# Local development default: uses the preview database.
+[[d1_databases]]
+binding = "CV_DB"
+database_name = "rainier-cv-preview"
+database_id = "7105124a-2548-4744-ad95-1fcb5727b11c"
+
+# Preview deployments (feature branches).
+[[env.preview.d1_databases]]
+binding = "CV_DB"
+database_name = "rainier-cv-preview"
+database_id = "7105124a-2548-4744-ad95-1fcb5727b11c"
+
+# Production deployments (main branch).
+[[env.production.d1_databases]]
+binding = "CV_DB"
+database_name = "rainier-cv-production"
+database_id = "d6709666-530a-4d6a-b015-e28194ff2c40"
