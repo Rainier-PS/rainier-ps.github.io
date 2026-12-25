@@ -323,9 +323,100 @@ function validateData(data) {
   return null;
 }
 
+// Explicit layout schema. Unknown keys are dropped and invalid values reject
+// the payload, so layout values cannot inject CSS declarations.
+const LAYOUT_NUMBERS = {
+  ver: [0, 1000],
+  split: [20, 90],
+  headerSplit: [20, 90],
+  gap: [0, 40],
+  headerGap: [0, 40],
+  marginTop: [0, 50],
+  marginRight: [0, 50],
+  marginBottom: [0, 50],
+  marginLeft: [0, 50],
+  space: [0, 40],
+  sideSpace: [0, 40],
+  weight: [0, 10],
+  headingGap: [0, 30],
+  sideHeadingGap: [0, 30],
+  lineHeight: [0.8, 2.5],
+  sideLineHeight: [0.8, 2.5],
+  entryGap: [0, 30],
+  sideEntryGap: [0, 30],
+  titleGap: [0, 15],
+  sideTitleGap: [0, 15],
+  headerContentGap: [0, 40],
+  sideWidth: [100, 800],
+};
+
+const FONT_VALUE = /^[A-Za-z0-9 ,'"-]{1,80}$/;
+const ACCENT_VALUE = /^#[0-9a-fA-F]{3,8}$/;
+const DIVIDERS = new Set(['none', 'solid', 'subtle', 'accent']);
+const PHOTO_VALUE = /^data:image\/(png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/]+={0,2}$/;
+const SECTION_KEY = /^[A-Za-z0-9 _-]{1,64}$/;
+
 function validateLayout(layout) {
-  if (!isPlainObject(layout)) return 'layout must be an object';
-  return null;
+  if (!isPlainObject(layout)) return { error: 'layout must be an object', order: null };
+  const clean = {};
+  for (const [field, [min, max]] of Object.entries(LAYOUT_NUMBERS)) {
+    if (!(field in layout)) continue;
+    const value = layout[field];
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) {
+      return { error: 'layout.' + field + ' is invalid', order: null };
+    }
+    clean[field] = value;
+  }
+  if ('sideHidden' in layout) {
+    if (typeof layout.sideHidden !== 'boolean') {
+      return { error: 'layout.sideHidden is invalid', order: null };
+    }
+    clean.sideHidden = layout.sideHidden;
+  }
+  if ('divider' in layout) {
+    if (typeof layout.divider !== 'string' || !DIVIDERS.has(layout.divider)) {
+      return { error: 'layout.divider is invalid', order: null };
+    }
+    clean.divider = layout.divider;
+  }
+  if ('accent' in layout) {
+    if (typeof layout.accent !== 'string' || !ACCENT_VALUE.test(layout.accent)) {
+      return { error: 'layout.accent is invalid', order: null };
+    }
+    clean.accent = layout.accent;
+  }
+  if ('font' in layout) {
+    if (typeof layout.font !== 'string' || !FONT_VALUE.test(layout.font)) {
+      return { error: 'layout.font is invalid', order: null };
+    }
+    clean.font = layout.font;
+  }
+  if ('photo' in layout) {
+    const photo = layout.photo;
+    if (typeof photo !== 'string') {
+      return { error: 'layout.photo is invalid', order: null };
+    }
+    if (photo && !PHOTO_VALUE.test(photo)) {
+      return { error: 'layout.photo is invalid', order: null };
+    }
+    clean.photo = photo;
+  }
+  if ('sectionGaps' in layout) {
+    const gaps = layout.sectionGaps;
+    if (!isPlainObject(gaps) || Object.keys(gaps).length > 50) {
+      return { error: 'layout.sectionGaps is invalid', order: null };
+    }
+    const cleanGaps = {};
+    for (const [key, value] of Object.entries(gaps)) {
+      if (!SECTION_KEY.test(key)) return { error: 'layout.sectionGaps key is invalid', order: null };
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 40) {
+        return { error: 'layout.sectionGaps.' + key + ' is invalid', order: null };
+      }
+      cleanGaps[key] = value;
+    }
+    clean.sectionGaps = cleanGaps;
+  }
+  return { error: null, order: clean };
 }
 
 export function validatePublishPayload(rawBody, contentType) {
@@ -348,8 +439,8 @@ export function validatePublishPayload(rawBody, contentType) {
   const dataErr = validateData(body.data);
   if (dataErr) errors.push(dataErr);
   if (typeof body.markup !== 'string') errors.push('markup must be a string');
-  const layoutErr = validateLayout(body.layout);
-  if (layoutErr) errors.push(layoutErr);
+  const layoutResult = validateLayout(body.layout);
+  if (layoutResult.error) errors.push(layoutResult.error);
 
   const size = new TextEncoder().encode(rawBody).length;
   if (size > MAX_PAYLOAD_BYTES) errors.push('payload too large');
@@ -366,6 +457,7 @@ export function validatePublishPayload(rawBody, contentType) {
   if (errors.length) return { ok: false, errors, body: null };
 
   body.markup = sanitizeMarkup(body.markup);
+  body.layout = layoutResult.order;
   return { ok: true, errors: [], body };
 }
 

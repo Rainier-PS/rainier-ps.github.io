@@ -111,6 +111,57 @@ test('payload validation rejects bad bodies', () => {
   assert.equal(validatePublishPayload(JSON.stringify({ data: good.data, markup: '', layout: [] }), 'application/json').ok, false);
 });
 
+test('layout validation keeps known fields and drops unknown keys', () => {
+  const layout = {
+    accent: '#123456',
+    split: 70,
+    gap: 6,
+    divider: 'accent',
+    font: 'Georgia,serif',
+    lineHeight: 1.4,
+    sectionGaps: { 'experience-section': 5 },
+    sideWidth: 340,
+    sideHidden: false,
+    ver: 9,
+    injected: 'color: red',
+  };
+  const result = validatePublishPayload(
+    JSON.stringify({ data: { name: 'A', contact: [] }, markup: '', layout }),
+    'application/json',
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.body.layout.accent, '#123456');
+  assert.equal(result.body.layout.sectionGaps['experience-section'], 5);
+  assert.equal('injected' in result.body.layout, false);
+});
+
+test('layout validation rejects CSS injection and out-of-range values', () => {
+  const attempts = [
+    { accent: 'red; background: url(http://evil)' },
+    { accent: 'expression(alert(1))' },
+    { font: 'Georgia; color: red' },
+    { font: 'x' + 'y'.repeat(100) },
+    { split: -5 },
+    { split: 500 },
+    { split: '70' },
+    { gap: Infinity },
+    { divider: 'dashed' },
+    { sideHidden: 'yes' },
+    { photo: 'javascript:alert(1)' },
+    { photo: 'data:text/html;base64,AAAA' },
+    { sectionGaps: { 'a;b': 2 } },
+    { sectionGaps: { key: 999 } },
+    { sectionGaps: [] },
+  ];
+  for (const layout of attempts) {
+    const result = validatePublishPayload(
+      JSON.stringify({ data: { name: 'A', contact: [] }, markup: '', layout }),
+      'application/json',
+    );
+    assert.equal(result.ok, false, JSON.stringify(layout));
+  }
+});
+
 test('payload validation sanitizes markup before returning it', () => {
   const result = validatePublishPayload(
     JSON.stringify({ data: { name: 'A', contact: [] }, markup: '<p onclick="x">ok</p>', layout: {} }),
