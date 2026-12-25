@@ -60,6 +60,13 @@ export async function onRequest(context) {
 
   try {
     const result = await publishCv(env, validation.body);
+    if (typeof caches !== 'undefined') {
+      try {
+        await caches.default.delete(new Request(new URL('/api/cv/public', request.url).toString(), { method: 'GET' }));
+      } catch (e) {
+        // Cache purge is best-effort; the TTL still expires the old copy.
+      }
+    }
     return json({
       success: true,
       version: result.version,

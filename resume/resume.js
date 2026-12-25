@@ -12,6 +12,7 @@
     const t = document.createElement('template');
     t.innerHTML = String(html ?? '');
     t.content.querySelectorAll('script,iframe,object,embed,link,meta,style,base,form').forEach((n) => n.remove());
+    t.content.querySelectorAll('.header-handle,.column-handle,.header-content-guide,.section-resize-guide,.margin-guide,.photo-hint').forEach((n) => n.remove());
     t.content.querySelectorAll('*').forEach((el) => {
       [...el.attributes].forEach((a) => {
         if (/^on/i.test(a.name)) el.removeAttribute(a.name);
@@ -44,12 +45,14 @@
     page.classList.add('divider-' + (L.divider || 'none'));
     const columns = page.querySelector('.cv-columns');
     if (columns) {
-      columns.style.gridTemplateColumns = `minmax(0,${L.split ?? 70}fr) 5px minmax(0,${100 - (L.split ?? 70)}fr)`;
+      columns.style.gridTemplateColumns = `minmax(0,${L.split ?? 70}fr) minmax(0,${100 - (L.split ?? 70)}fr)`;
       columns.style.columnGap = (L.gap ?? 6) + 'mm';
     }
     const header = page.querySelector('.cv-header');
     if (header) {
-      header.style.gridTemplateColumns = `minmax(0,${L.headerSplit ?? 73}fr) 5px minmax(0,${100 - (L.headerSplit ?? 73)}fr)`;
+      header.style.gridTemplateColumns = `minmax(0,${L.headerSplit ?? 73}fr) minmax(0,${100 - (L.headerSplit ?? 73)}fr)`;
+      const photoColumn = header.querySelector('.photo-column');
+      if (photoColumn) photoColumn.style.gridColumn = '2';
       header.style.columnGap = (L.headerGap ?? 6) + 'mm';
     }
     const sideColumn = page.querySelector('.side-column');
@@ -110,20 +113,100 @@
     wrap.hidden = state !== 'ready';
   }
 
+  const CACHE_KEY = 'cv-public-cache-v1';
+  const CACHE_TTL_MS = 5 * 60 * 1000;
+  let memoryCache = null;
+
+  function readCache() {
+    if (memoryCache && Date.now() - memoryCache.savedAt < CACHE_TTL_MS) return memoryCache;
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const entry = JSON.parse(raw);
+      if (!entry || Date.now() - entry.savedAt >= CACHE_TTL_MS) return null;
+      memoryCache = entry;
+      return entry;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeCache(version, json) {
+    const entry = { version, savedAt: Date.now(), json };
+    memoryCache = entry;
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(entry));
+    } catch (e) {
+      // Session storage can be full or disabled; the in-memory copy still works.
+    }
+  }
+
+  function render(json) {
+    if (!json.published) { show('empty'); return; }
+    document.title = (json.data && json.data.name ? json.data.name + ' — CV' : 'CV');
+    page.innerHTML = sanitize(json.markup || '');
+    page.contentEditable = 'false';
+    applyLayout(json.layout);
+    show('ready');
+    fitPaper();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+  }
+
+  function readAnyCache() {
+    if (memoryCache) return memoryCache;
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const entry = JSON.parse(raw);
+      if (!entry) return null;
+      memoryCache = entry;
+      return entry;
+    } catch (e) {
+      return null;
+    }
+  }
+
   async function load() {
+    const cached = readAnyCache();
+    if (cached && cached.json && cached.json.published) {
+      render(cached.json);
+      // A fresh cache avoids another network request entirely.
+      if (Date.now() - cached.savedAt < CACHE_TTL_MS) return;
+      // Stale cache: revalidate in the background without blocking the view.
+      try {
+        const res = await fetch('/api/cv/public', {
+          cache: 'no-store',
+          headers: cached.version ? { 'If-None-Match': '"' + cached.version + '"' } : undefined,
+        });
+        if (res.status === 304) {
+          cached.savedAt = Date.now();
+          memoryCache = cached;
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(cached)); } catch (e) {}
+          return;
+        }
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.version !== cached.version || json.updated_at !== cached.json.updated_at) {
+          writeCache(json.version, json);
+          render(json);
+        } else {
+          cached.savedAt = Date.now();
+          memoryCache = cached;
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(cached)); } catch (e) {}
+        }
+      } catch (e) {
+        // Keep showing the cached copy when the network check fails.
+      }
+      return;
+    }
+
     show('loading');
     try {
       const res = await fetch('/api/cv/public', { cache: 'no-store' });
       if (!res.ok) throw new Error('http ' + res.status);
       const json = await res.json();
-      if (!json.published) { show('empty'); return; }
-      document.title = (json.data && json.data.name ? json.data.name + ' â€” CV' : 'CV');
-      page.innerHTML = sanitize(json.markup || '');
-      page.contentEditable = 'false';
-      applyLayout(json.layout);
-      show('ready');
-      fitPaper();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+      writeCache(json.version, json);
+      render(json);
     } catch (e) {
       show('error');
     }
