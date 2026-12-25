@@ -1,33 +1,309 @@
+// Payload validation and allow-list HTML sanitization for the CV publisher.
+//
+// The sanitizer parses the input with a small HTML tokenizer and rebuilds the
+// output from allow-listed tags and attributes. It never copies raw input
+// tags: unsafe tags, attributes and URL schemes are dropped. This avoids the
+// bypasses that come with regex stripping (for example
+// `<img/src=x/onerror=alert(1)>` or `<svg/onload=alert(1)>`).
+
 const MAX_PAYLOAD_BYTES = 1024 * 1024; // 1 MB
 const MAX_MARKUP_BYTES = 512 * 1024;
 const MAX_PHOTO_BYTES = 300 * 1024;
+const MAX_ATTR_LENGTH = 4096;
+const MAX_STYLE_LENGTH = 2000;
 
-const FORBIDDEN_TAGS = new Set([
-  'script', 'iframe', 'object', 'embed', 'link', 'meta', 'style', 'base', 'form', 'input', 'button',
+const ALLOWED_TAGS = new Set([
+  'a', 'abbr', 'address', 'article', 'aside', 'b', 'blockquote', 'br',
+  'caption', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure',
+  'footer', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'i', 'img',
+  'li', 'main', 'mark', 'ol', 'p', 'pre', 's', 'section', 'small', 'span',
+  'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'tfoot', 'th', 'thead',
+  'tr', 'u', 'ul', 'font',
 ]);
 
-function sanitizeMarkup(html) {
-  if (typeof html !== 'string') return '';
-  // Parse with a basic DOMParser-like approach is unavailable in Workers; use regex + iterative cleaning.
-  // We perform conservative tag/attribute stripping.
-  let out = html;
-  // Remove forbidden tags and their content where appropriate.
-  for (const tag of FORBIDDEN_TAGS) {
-    const re = new RegExp('<' + tag + '\\b[^>]*>[\\s\\S]*?<\\/' + tag + '>', 'gi');
-    out = out.replace(re, '');
-    const selfClosing = new RegExp('<' + tag + '\\b[^>]*\\/?>', 'gi');
-    out = out.replace(selfClosing, '');
+const VOID_TAGS = new Set(['br', 'hr', 'img', 'wbr']);
+
+// Content inside these elements is dropped completely, not rendered as text.
+const RAW_TEXT_TAGS = new Set([
+  'script', 'style', 'iframe', 'xmp', 'noembed', 'noframes', 'plaintext',
+  'noscript', 'title', 'textarea',
+]);
+
+const GLOBAL_ATTRS = new Set(['class', 'id', 'style', 'title', 'dir', 'lang']);
+
+const TAG_ATTRS = {
+  a: new Set(['href']),
+  img: new Set(['src', 'alt', 'width', 'height']),
+  font: new Set(['size', 'color', 'face']),
+  td: new Set(['colspan', 'rowspan']),
+  th: new Set(['colspan', 'rowspan']),
+  ol: new Set(['start']),
+  li: new Set(['value']),
+};
+
+const ALLOWED_CSS_PROPS = new Set([
+  'background', 'background-color', 'border', 'border-bottom', 'border-color',
+  'border-left', 'border-radius', 'border-right', 'border-style', 'border-top',
+  'border-width', 'break-after', 'break-before', 'break-inside', 'color',
+  'font', 'font-family', 'font-size', 'font-style', 'font-variant',
+  'font-weight', 'height', 'letter-spacing', 'line-height', 'list-style',
+  'list-style-position', 'list-style-type', 'margin', 'margin-bottom',
+  'margin-left', 'margin-right', 'margin-top', 'page-break-after',
+  'page-break-before', 'page-break-inside', 'padding', 'padding-bottom',
+  'padding-left', 'padding-right', 'padding-top', 'text-align',
+  'text-decoration', 'text-decoration-color', 'text-decoration-line',
+  'text-transform', 'vertical-align', 'white-space', 'width', 'word-spacing',
+]);
+
+const NAMED_ENTITIES = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", colon: ':', tab: '\t',
+  newline: '\n', sol: '/', bsol: '\\', nbsp: '\u00a0',
+};
+
+function decodeEntities(value) {
+  return String(value)
+    .replace(/&#x([0-9a-f]+);?/gi, (m, hex) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&#(\d+);?/g, (m, dec) => {
+      const code = parseInt(dec, 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&([a-z]+);?/gi, (m, name) => {
+      const key = String(name).toLowerCase();
+      return Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, key) ? NAMED_ENTITIES[key] : m;
+    });
+}
+
+function escapeText(value) {
+  // Only '<' and '>' can start markup. '&' is left alone so that entities
+  // produced by the browser serializer (for example &amp;) are not doubled.
+  return String(value).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function escapeAttr(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function splitStyleDeclarations(value) {
+  const parts = [];
+  let current = '';
+  let quote = '';
+  let depth = 0;
+  for (const ch of String(value)) {
+    if (quote) {
+      current += ch;
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+    } else if (ch === '(') {
+      depth++;
+      current += ch;
+    } else if (ch === ')') {
+      depth = Math.max(0, depth - 1);
+      current += ch;
+    } else if (ch === ';' && depth === 0) {
+      parts.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
   }
-  // Remove on* attributes and javascript: URLs.
-  out = out.replace(/\s+on[a-z]+\s*=\s*(".*?"|'.*?'|[^\s>]+)/gi, '');
-  out = out.replace(/\s+contenteditable\s*=\s*(".*?"|'.*?'|[^\s>]+)/gi, '');
-  out = out.replace(/(href|src|xlink:href)\s*=\s*(".*?"|'.*?'|[^\s>]+)/gi, (m, attr, val) => {
-    const v = String(val).replace(/^["']|["']$/g, '');
-    if (/^\s*javascript:/i.test(v)) return attr + '=""';
-    return m;
-  });
-  // Drop any remaining <script ...> fragments.
-  out = out.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+  if (current.trim()) parts.push(current);
+  return parts;
+}
+
+export function sanitizeStyle(value) {
+  const out = [];
+  for (const decl of splitStyleDeclarations(value)) {
+    const idx = decl.indexOf(':');
+    if (idx < 1) continue;
+    const prop = decl.slice(0, idx).trim().toLowerCase();
+    let val = decl.slice(idx + 1).trim();
+    if (!ALLOWED_CSS_PROPS.has(prop)) continue;
+    if (!val || val.length > MAX_STYLE_LENGTH) continue;
+    if (/[<>\\{}]|url\s*\(|expression\s*\(|@import|javascript:|behavior\s*:|-moz-binding/i.test(val)) continue;
+    val = val.replace(/!important/gi, '').trim();
+    if (!val) continue;
+    if (!/^[#a-zA-Z0-9\s,.%'"()+\-*/]+$/.test(val)) continue;
+    out.push(prop + ': ' + val);
+  }
+  return out.join('; ');
+}
+
+function isSafeUrl(value, kind) {
+  const decoded = decodeEntities(value).replace(/[\u0000-\u0020\u007f]+/g, '').toLowerCase();
+  if (!decoded) return false;
+  if (kind === 'img') {
+    if (/^data:image\/(png|jpe?g|gif|webp|avif);base64,/.test(decoded)) return true;
+    return /^(https?:|\/|\.\/|\.\.\/)/.test(decoded);
+  }
+  return /^(https?:|mailto:|tel:)/.test(decoded) || /^[#/?]/.test(decoded) || /^\.{0,2}\//.test(decoded);
+}
+
+function sanitizeAttr(name, value, tag) {
+  if (name === 'id') {
+    return /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(value) ? value : '';
+  }
+  if (name === 'class') {
+    return /^[A-Za-z0-9 _-]{0,200}$/.test(value) ? value : '';
+  }
+  if (name === 'style') return sanitizeStyle(value);
+  if (name === 'title' || name === 'alt' || name === 'lang') {
+    return value.length <= 300 ? value : '';
+  }
+  if (name === 'dir') return /^(ltr|rtl|auto)$/i.test(value) ? value.toLowerCase() : '';
+  if (name === 'href') return isSafeUrl(value, 'a') ? value : '';
+  if (name === 'src') return isSafeUrl(value, 'img') ? value : '';
+  if (name === 'width' || name === 'height') return /^\d{1,4}%?$/.test(value) ? value : '';
+  if (name === 'colspan' || name === 'rowspan') return /^\d{1,3}$/.test(value) ? value : '';
+  if (name === 'start' || name === 'value') return /^-?\d{1,6}$/.test(value) ? value : '';
+  if (name === 'size') return /^([1-7]|[1-9]\d{0,2})$/.test(value) ? value : '';
+  if (name === 'color') return /^#[0-9a-f]{3,8}$/i.test(value) ? value : '';
+  if (name === 'face') return /^[A-Za-z0-9 ,'-]{1,80}$/.test(value) ? value : '';
+  return '';
+}
+
+function parseTag(source, start) {
+  let i = start + 1;
+  const nameStart = i;
+  while (i < source.length && /[A-Za-z0-9:-]/.test(source[i])) i++;
+  if (i === nameStart) return null;
+  const name = source.slice(nameStart, i).toLowerCase();
+  const attrs = [];
+  while (i < source.length) {
+    while (i < source.length && /\s/.test(source[i])) i++;
+    if (i >= source.length) return null;
+    const ch = source[i];
+    if (ch === '<') return null;
+    if (ch === '>') {
+      i++;
+      return { name, attrs, next: i };
+    }
+    if (ch === '/') {
+      if (source[i + 1] === '>') {
+        i += 2;
+        return { name, attrs, next: i };
+      }
+      // A stray slash before an attribute name: browsers treat the slash as
+      // part of the tag syntax and keep reading attributes.
+      i++;
+      continue;
+    }
+    const attrStart = i;
+    while (i < source.length && !/[\s=/>]/.test(source[i])) {
+      if (source[i] === '<') return null;
+      i++;
+    }
+    if (i === attrStart) {
+      i++;
+      continue;
+    }
+    const attrName = source.slice(attrStart, i).toLowerCase();
+    while (i < source.length && /\s/.test(source[i])) i++;
+    let value = '';
+    if (source[i] === '=') {
+      i++;
+      while (i < source.length && /\s/.test(source[i])) i++;
+      if (i >= source.length) return null;
+      const quote = source[i];
+      if (quote === '"' || quote === "'") {
+        i++;
+        const valueStart = i;
+        while (i < source.length && source[i] !== quote) i++;
+        if (i >= source.length) return null;
+        value = source.slice(valueStart, i);
+        i++;
+      } else {
+        const valueStart = i;
+        while (i < source.length && !/[\s>]/.test(source[i])) i++;
+        value = source.slice(valueStart, i);
+      }
+    }
+    attrs.push([attrName, value]);
+  }
+  return null;
+}
+
+export function sanitizeMarkup(html) {
+  if (typeof html !== 'string' || !html) return '';
+  let out = '';
+  let i = 0;
+  while (i < html.length) {
+    const lt = html.indexOf('<', i);
+    if (lt < 0) {
+      out += escapeText(html.slice(i));
+      break;
+    }
+    if (lt > i) out += escapeText(html.slice(i, lt));
+    i = lt;
+
+    if (html.startsWith('<!--', i)) {
+      const end = html.indexOf('-->', i + 4);
+      i = end < 0 ? html.length : end + 3;
+      continue;
+    }
+    if (/^<[!?]/.test(html.slice(i, i + 2))) {
+      const end = html.indexOf('>', i);
+      i = end < 0 ? html.length : end + 1;
+      continue;
+    }
+    if (html[i + 1] === '/') {
+      const match = /^<\/([A-Za-z][A-Za-z0-9:-]*)\s*>?/.exec(html.slice(i));
+      if (!match) {
+        out += '&lt;';
+        i++;
+        continue;
+      }
+      const name = match[1].toLowerCase();
+      i += match[0].length;
+      if (ALLOWED_TAGS.has(name) && !VOID_TAGS.has(name)) out += '</' + name + '>';
+      continue;
+    }
+
+    const tag = parseTag(html, i);
+    if (!tag) {
+      out += '&lt;';
+      i++;
+      continue;
+    }
+    i = tag.next;
+    const name = tag.name;
+
+    if (RAW_TEXT_TAGS.has(name)) {
+      const close = new RegExp('</' + name + '\\s*>', 'i');
+      const rest = html.slice(i);
+      const match = close.exec(rest);
+      i = match ? i + match.index + match[0].length : html.length;
+      continue;
+    }
+    if (!ALLOWED_TAGS.has(name)) continue;
+
+    let tagOut = '<' + name;
+    const allowed = TAG_ATTRS[name] || new Set();
+    const seen = new Set();
+    for (const [attrName, attrValue] of tag.attrs) {
+      if (seen.has(attrName)) continue;
+      if (!GLOBAL_ATTRS.has(attrName) && !allowed.has(attrName)) continue;
+      seen.add(attrName);
+      if (attrValue.length > MAX_ATTR_LENGTH) continue;
+      const clean = sanitizeAttr(attrName, attrValue, name);
+      if (!clean) continue;
+      tagOut += ' ' + attrName + '="' + escapeAttr(clean) + '"';
+    }
+    tagOut += '>';
+    out += tagOut;
+
+    if (out.length > MAX_MARKUP_BYTES) return '';
+  }
   return out;
 }
 
@@ -89,9 +365,13 @@ export function validatePublishPayload(rawBody, contentType) {
 
   if (errors.length) return { ok: false, errors, body: null };
 
-  // Sanitize markup before storage.
   body.markup = sanitizeMarkup(body.markup);
   return { ok: true, errors: [], body };
 }
 
-export { sanitizeMarkup, MAX_PAYLOAD_BYTES };
+export {
+  MAX_PAYLOAD_BYTES,
+  MAX_MARKUP_BYTES,
+  MAX_PHOTO_BYTES,
+  ALLOWED_TAGS,
+};
