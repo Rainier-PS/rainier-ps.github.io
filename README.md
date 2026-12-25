@@ -16,6 +16,11 @@ Check out this site live at: [Live Site](https://rainier-ps.github.io/)!
 - CV content lives in `data/cv-data.js`. The default headshot lives in `data/photo-default.js`.
 - Publishing:
   - Owner login protects publishing. Open `/cv/`, click Login, enter the admin password.
+  - Database schema is versioned in `migrations/`. Apply it before first use:
+    - Preview: `npx wrangler d1 migrations apply rainier-cv-preview --remote`
+    - Local: `npx wrangler d1 migrations apply rainier-cv-preview --local`
+    - Production: `npx wrangler d1 migrations apply rainier-cv-production --remote` (only after approval)
+  - Run tests with `npm test`.
   1. Open `/cv/` in a browser.
   2. Edit the CV. Changes autosave locally.
   3. Click **Publish** and confirm. The current CV is sent to the backend and stored in D1.

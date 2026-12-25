@@ -530,6 +530,9 @@ The CV editor at `/cv/` now supports publishing the current CV to a public resum
 
 ### D1 Schema
 
+The schema lives in `migrations/` and is version-controlled. The application
+no longer creates tables at runtime.
+
 ```sql
 CREATE TABLE IF NOT EXISTS cv_publications (
   id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -538,6 +541,27 @@ CREATE TABLE IF NOT EXISTS cv_publications (
   version INTEGER NOT NULL DEFAULT 1
 );
 ```
+
+### Migrations
+
+Apply migrations separately for each environment. Do not apply them to
+Production until the deploy is approved.
+
+| Environment | Command |
+|-------------|---------|
+| Local dev | `npx wrangler d1 migrations apply rainier-cv-preview --local` |
+| Preview | `npx wrangler d1 migrations apply rainier-cv-preview --remote` |
+| Production | `npx wrangler d1 migrations apply rainier-cv-production --remote` |
+
+Check what is pending with `npx wrangler d1 migrations list <database> --remote`.
+Each migration runs once per database; `wrangler` records applied files in the
+`d1_migrations` table.
+
+### Publishing atomicity
+
+`publishCv()` writes the new payload and increments the version in one D1
+`batch()`. The increment is done by SQL (`version = cv_publications.version + 1`),
+so two concurrent publishes get different version numbers.
 
 ### D1 Bindings
 
@@ -554,7 +578,7 @@ CREATE TABLE IF NOT EXISTS cv_publications (
 - No Cloudflare Access. The editor at `/cv/` is reachable; publishing requires a session.
 - Password is stored only as `ADMIN_PASSWORD_HASH` (PBKDF2-HMAC-SHA256, 100000 iterations). Cloudflare Workers rejects PBKDF2 above 100000 iterations, so do not raise this value. Local Node and `wrangler dev` do not enforce that cap, so a hash made with a higher count will fail only when deployed.
 - Sessions are signed, expiring cookies (`cv_session`): HttpOnly, Secure (in production), SameSite=Strict, Path=/, 24h expiry.
-- Login rate limiting: 5 failed attempts per 15 minutes per IP (D1 `login_attempts`).
+- Login rate limiting: 5 failed attempts per 15 minutes per IP (D1 `login_attempts`, created by migration `0001_init.sql`).
 - Required env vars/secrets: `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`.
 
 ### Environment Separation
@@ -591,8 +615,17 @@ PDF export still uses `window.print()`. The public resume also provides a print 
 ```bash
 cp .dev.vars.example .dev.vars
 # set ADMIN_PASSWORD_HASH and SESSION_SECRET in .dev.vars
+npx wrangler d1 migrations apply rainier-cv-preview --local
 npx wrangler pages dev . --d1 "CV_DB=rainier-cv-preview"
+npm test
 ```
+
+### HTML Sanitization
+
+Published markup is parsed by a small HTML tokenizer and rebuilt from an
+allow-list (`functions/_lib/validation.js`). Unsafe tags, attributes, event
+handlers and URL schemes are dropped. Inline CSS is filtered against a property
+and value allow-list. CSP is a second layer, not a replacement for this check.
 
 ### Rollback
 
