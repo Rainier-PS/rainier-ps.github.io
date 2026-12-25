@@ -165,7 +165,7 @@
     if (!app || !stage) return;
     const cs = getComputedStyle(stage),
       pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-    const k = Math.max(0.3, Math.min(1, (stage.clientWidth - pad - 2) / 793.7)),
+    const k = Math.max(0.3, Math.min(4, (stage.clientWidth - pad - 2) / 793.7)),
       q = Math.round(k * 1000) / 1000;
     app.style.setProperty('--fit', q >= 0.999 ? '1' : String(q));
     const wrap = stage.querySelector('.paper-wrap'),
