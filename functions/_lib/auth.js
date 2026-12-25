@@ -197,18 +197,10 @@ export function secureFlag(request) {
   return isHttps(request);
 }
 
-// Rate limiting via D1 login_attempts table.
-async function ensureRateTable(env) {
-  if (!env || !env.CV_DB) return;
-  await env.CV_DB.prepare(
-    'CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, created_at INTEGER NOT NULL)',
-  ).run();
-}
-
+// Rate limiting via the D1 login_attempts table created by migrations/0001_init.sql.
 export async function checkRateLimit(env, ip) {
   if (!env || !env.CV_DB) return { allowed: true };
   try {
-    await ensureRateTable(env);
     const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS;
     const row = await env.CV_DB.prepare(
       'SELECT COUNT(*) AS c FROM login_attempts WHERE ip = ? AND created_at > ?',
@@ -226,7 +218,6 @@ export async function checkRateLimit(env, ip) {
 export async function recordFailedLogin(env, ip) {
   if (!env || !env.CV_DB) return;
   try {
-    await ensureRateTable(env);
     await env.CV_DB.prepare('INSERT INTO login_attempts (ip, created_at) VALUES (?, ?)').bind(ip, Date.now()).run();
   } catch (e) {
     // ignore
@@ -236,7 +227,6 @@ export async function recordFailedLogin(env, ip) {
 export async function clearFailedLogins(env, ip) {
   if (!env || !env.CV_DB) return;
   try {
-    await ensureRateTable(env);
     await env.CV_DB.prepare('DELETE FROM login_attempts WHERE ip = ?').bind(ip).run();
   } catch (e) {
     // ignore
