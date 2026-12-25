@@ -6,6 +6,7 @@
   const error = $('error');
   const wrap = $('paper-wrap');
   const page = $('cv');
+  const stage = $('resume-stage');
 
   function sanitize(html) {
     const t = document.createElement('template');
@@ -76,6 +77,32 @@
     }
   }
 
+  // Scale the A4 sheet to the available width. The wrap gets the scaled size
+  // so the page keeps its place in the document and the body can scroll.
+  let fitFrame = 0;
+  function fitPaper() {
+    if (!stage || !wrap || !page || wrap.hidden) return;
+    const styles = getComputedStyle(stage);
+    const padding =
+      (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+    const available = Math.max(140, stage.clientWidth - padding);
+    const pageWidth = page.offsetWidth || 794;
+    const pageHeight = page.offsetHeight || 1123;
+    const scale = Math.min(1, available / pageWidth);
+    wrap.style.width = Math.round(pageWidth * scale) + 'px';
+    wrap.style.height = Math.round(pageHeight * scale) + 'px';
+    page.style.transform = scale < 0.999 ? 'scale(' + scale + ')' : '';
+  }
+  function scheduleFit() {
+    if (fitFrame) cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(() => {
+      fitFrame = 0;
+      fitPaper();
+    });
+  }
+  window.addEventListener('resize', scheduleFit);
+  window.addEventListener('orientationchange', scheduleFit);
+
   function show(state) {
     loading.hidden = state !== 'loading';
     empty.hidden = state !== 'empty';
@@ -95,6 +122,8 @@
       page.contentEditable = 'false';
       applyLayout(json.layout);
       show('ready');
+      fitPaper();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
     } catch (e) {
       show('error');
     }

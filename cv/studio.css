@@ -2149,6 +2149,18 @@ select:focus {
   .appbar {
     padding: 8px 10px 9px;
   }
+  /* Keep every header action visible on phones: wrap instead of horizontal
+     scrolling. Publish stays last, so it sits in the right corner. */
+  .bar-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    overflow: visible;
+    gap: 4px;
+    padding-right: 0;
+  }
+  .bar-actions .btn {
+    padding: 0 9px;
+  }
   .brand-icon {
     width: 32px;
     height: 32px;
