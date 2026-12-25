@@ -552,7 +552,7 @@ CREATE TABLE IF NOT EXISTS cv_publications (
 ### Owner Authentication (password-based)
 
 - No Cloudflare Access. The editor at `/cv/` is reachable; publishing requires a session.
-- Password is stored only as `ADMIN_PASSWORD_HASH` (PBKDF2-HMAC-SHA256, 600000 iterations).
+- Password is stored only as `ADMIN_PASSWORD_HASH` (PBKDF2-HMAC-SHA256, 100000 iterations). Cloudflare Workers rejects PBKDF2 above 100000 iterations, so do not raise this value. Local Node and `wrangler dev` do not enforce that cap, so a hash made with a higher count will fail only when deployed.
 - Sessions are signed, expiring cookies (`cv_session`): HttpOnly, Secure (in production), SameSite=Strict, Path=/, 24h expiry.
 - Login rate limiting: 5 failed attempts per 15 minutes per IP (D1 `login_attempts`).
 - Required env vars/secrets: `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`.

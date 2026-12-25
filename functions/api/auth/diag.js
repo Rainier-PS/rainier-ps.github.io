@@ -47,6 +47,7 @@ export async function onRequest(context) {
     algoOk: parts[0] === 'pbkdf2-sha256',
     iterationsFinite: Number.isFinite(iterations),
     expectedIterations: iterations === PBKDF2_ITERATIONS,
+    withinWorkersLimit: Number.isFinite(iterations) && iterations <= PBKDF2_ITERATIONS,
     saltLength: parts.length === 4 ? b64urlLength(parts[2]) : 0,
     hashLength: parts.length === 4 ? b64urlLength(parts[3]) : 0,
     flags: {

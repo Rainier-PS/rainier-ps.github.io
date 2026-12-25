@@ -1,7 +1,7 @@
 // Password-based owner authentication for the CV publishing system.
 // Replaces Cloudflare Access. Uses Web Crypto PBKDF2 + signed session cookies.
 
-const PBKDF2_ITERATIONS = 600000;
+const PBKDF2_ITERATIONS = 100000;
 const SALT_BYTES = 16;
 const HASH_BYTES = 32;
 const SESSION_TTL_SECONDS = 24 * 60 * 60; // 24 hours

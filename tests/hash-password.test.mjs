@@ -72,7 +72,8 @@ test('hashPassword output verifies and rejects different passwords', async () =>
   const hash = await hashPassword('SamplePass123');
   assert.equal(hash.split('$').length, 4);
   assert.equal(hash.split('$')[0], 'pbkdf2-sha256');
-  assert.equal(hash.split('$')[1], '600000');
+  assert.equal(hash.split('$')[1], '100000');
+  assert.equal(Number(hash.split('$')[1]) <= 100000, true);
   assert.equal(await verifyPassword('SamplePass123', hash), true);
   assert.equal(await verifyPassword('samplepass123', hash), false);
   assert.equal(await verifyPassword('SamplePass1234', hash), false);
