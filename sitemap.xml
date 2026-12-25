@@ -2,51 +2,58 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://rainier-ps.github.io/</loc>
+    <loc>https://rainier-ps.pages.dev/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   
   <url>
-    <loc>https://rainier-ps.github.io/projects.html</loc>
+    <loc>https://rainier-ps.pages.dev/projects.html</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://rainier-ps.github.io/publications.html</loc>
+    <loc>https://rainier-ps.pages.dev/publications.html</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://rainier-ps.github.io/awards.html</loc>
+    <loc>https://rainier-ps.pages.dev/awards.html</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://rainier-ps.github.io/labs.html</loc>
+    <loc>https://rainier-ps.pages.dev/labs.html</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   
   <url>
-    <loc>https://rainier-ps.github.io/terminal.html</loc>
+    <loc>https://rainier-ps.pages.dev/terminal.html</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://rainier-ps.github.io/files/Rainier-Pearson-Saputra-CV.pdf</loc>
+    <loc>https://rainier-ps.pages.dev/files/Rainier-Pearson-Saputra-CV.pdf</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://rainier-ps.pages.dev/resume/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
 </urlset>

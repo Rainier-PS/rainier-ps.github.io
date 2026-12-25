@@ -50,7 +50,7 @@
           'about': { type: 'dir', children: {
             'bio.txt': { type: 'file', content: function () { return 'Hi! I\'m Rainier, a high school student passionate about technology, science, and innovation. I enjoy creating projects that solve real-world problems while constantly exploring new ideas and learning new skills, whether through STEM competitions or personal projects.'; } },
             'education.txt': { type: 'file', content: function () { return 'Binus School Semarang - High School (2024 - Present)\nDaniel Creative School - Junior High School (2021 - 2024)\nDaniel Creative School - Elementary (2015 - 2021)'; } },
-            'links.txt': { type: 'file', content: function () { return 'Website:   https://rainier-ps.github.io\nGitHub:    https://github.com/Rainier-PS\nLinkedIn:  https://www.linkedin.com/in/rainierps'; } }
+            'links.txt': { type: 'file', content: function () { return 'Website:   https://rainier-ps.pages.dev\nGitHub:    https://github.com/Rainier-PS\nLinkedIn:  https://www.linkedin.com/in/rainierps'; } }
           } },
           'contact': { type: 'dir', children: {
             'github.txt': { type: 'file', content: function () { return 'https://github.com/Rainier-PS'; } },

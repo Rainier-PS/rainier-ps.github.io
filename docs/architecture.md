@@ -1,8 +1,8 @@
-# rainier-ps.github.io - Architecture & Codebase Documentation
+# rainier-ps.pages.dev - Architecture & Codebase Documentation
 
 ## Overview
 
-A static portfolio website for Rainier Pearson Saputra, hosted on **GitHub Pages** at `https://rainier-ps.github.io/`. The CV publishing system runs on **Cloudflare Pages** (`rainier-ps` project) with a D1 database; see the CV Publishing System section below. Built entirely with vanilla HTML, CSS, and JavaScript, with no frameworks and no build tools.
+A static portfolio website for Rainier Pearson Saputra, hosted on **Cloudflare Pages** at `https://rainier-ps.pages.dev/`. The CV publishing system runs on the same **Cloudflare Pages** (`rainier-ps` project) with a D1 database; see the CV Publishing System section below. Built entirely with vanilla HTML, CSS, and JavaScript, with no frameworks and no build tools.
 
 The site serves as a personal portfolio showcasing projects, awards, publications, interactive labs, and a terminal-style interface.
 
@@ -429,9 +429,9 @@ Inline `style` attributes are avoided on most pages because the Content-Security
 
 ## Hosting & Deployment
 
-- **Portfolio host:** GitHub Pages (free, global CDN via Fastly) at `https://rainier-ps.github.io/`
+- **Portfolio host:** Cloudflare Pages (project `rainier-ps`) at `https://rainier-ps.pages.dev/`
 - **CV publishing host:** Cloudflare Pages (project `rainier-ps`) at `https://rainier-ps.pages.dev/`; the published resume is `/resume/`
-- **Domain:** `rainier-ps.github.io` for the portfolio, `rainier-ps.pages.dev` for the CV editor and resume
+- **Domain:** `rainier-ps.pages.dev` for the portfolio, CV editor, and resume
 - **HTTPS:** Enforced by both hosts
 - **Deployment:** Push to `main` branch → automatic deployment
 - **Response headers:** `_headers` (Cloudflare Pages) adds `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS. Meta tags cannot enforce `frame-ancestors`, so this file is the real clickjacking protection.
