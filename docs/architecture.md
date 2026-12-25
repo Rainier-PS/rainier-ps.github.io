@@ -576,9 +576,18 @@ so two concurrent publishes get different version numbers.
 ### Owner Authentication (password-based)
 
 - No Cloudflare Access. The editor at `/cv/` is reachable; publishing requires a session.
-- Password is stored only as `ADMIN_PASSWORD_HASH` (PBKDF2-HMAC-SHA256, 100000 iterations). Cloudflare Workers rejects PBKDF2 above 100000 iterations, so do not raise this value. Local Node and `wrangler dev` do not enforce that cap, so a hash made with a higher count will fail only when deployed.
+- Password is stored only as `ADMIN_PASSWORD_HASH` (PBKDF2-HMAC-SHA256, 100000 iterations). Cloudflare Workers rejects PBKDF2 above 100000 iterations, so do not raise this value.
+- The generator (`scripts/hash-password.js`) and verifier (`functions/_lib/auth.js`) both use 100000 iterations. The verifier reads the count from the hash but rejects counts above 100000, because Workers cannot verify them. Older notes that mention 600000 were from earlier debugging; no current code uses that value. A successful Preview login proves the deployed hash is within the Workers limit.
 - Sessions are signed, expiring cookies (`cv_session`): HttpOnly, Secure (in production), SameSite=Strict, Path=/, 24h expiry.
-- Login rate limiting: 5 failed attempts per 15 minutes per IP (D1 `login_attempts`, created by migration `0001_init.sql`).
+- Each token carries a random session id (`sid`). The id must exist in the D1 `sessions` table (migration `0002_sessions.sql`) and must not be expired.
+- Logout deletes the D1 session row, so a copied cookie stops working before its 24h expiry.
+- Tokens issued before this change have no `sid` and are rejected. Log in again after deploying.
+- Login rate limiting: 5 failed attempts per 15 minutes per IP (D1 `login_attempts`, created by migration `0001_init.sql`). The limiter fails closed when D1 fails.
+- Publish rate limiting: 10 attempts per 15 minutes per IP (D1 `publish_attempts`, migration `0002_sessions.sql`).
+- The client IP comes only from `CF-Connecting-IP`; `X-Forwarded-For` is not trusted.
+- State-changing POST routes require a same-origin `Origin` header. Requests without it are rejected with 403.
+- `/api/cv/publish` checks `Content-Length` before it reads the body.
+- `/api/auth/diag` was removed; it disclosed configuration details and is not needed.
 - Required env vars/secrets: `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`.
 
 ### Environment Separation
@@ -620,12 +629,22 @@ npx wrangler pages dev . --d1 "CV_DB=rainier-cv-preview"
 npm test
 ```
 
+### Layout Validation
+
+`layout` is checked field by field (`functions/_lib/validation.js`): numbers must
+be finite and inside fixed ranges, colours must be hex, fonts must pass a safe
+character check, dividers come from a fixed list, the photo must be a base64
+image data URL, and `sectionGaps` keys and values are limited. Unknown fields
+are dropped, so a crafted payload cannot inject CSS declarations.
+
 ### HTML Sanitization
 
 Published markup is parsed by a small HTML tokenizer and rebuilt from an
 allow-list (`functions/_lib/validation.js`). Unsafe tags, attributes, event
 handlers and URL schemes are dropped. Inline CSS is filtered against a property
 and value allow-list. CSP is a second layer, not a replacement for this check.
+The editor and resume CSPs include `frame-ancestors 'none'`, so both pages
+cannot be framed (clickjacking).
 
 ### Rollback
 
