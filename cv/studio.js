@@ -1821,8 +1821,8 @@
     );
   }
   let pristineMarkup = '';
-  function resetAll() {
-    if (!confirm('Reset everything? This clears all content, formatting and the saved draft.')) return;
+  async function resetAll() {
+    if (!(await openConfirmModal({ title: 'Reset everything', message: 'This clears all content, formatting and the saved draft.', confirmText: 'Reset' }))) return;
     localStorage.removeItem(key);
     data = clone(original);
     layout = { ...defaults, sectionGaps: {} };
@@ -1834,8 +1834,8 @@
     save();
     announce('Everything was reset');
   }
-  function resetContent() {
-    if (!confirm('Reset the text content to the original cv? Your layout and formatting stay.')) return;
+  async function resetContent() {
+    if (!(await openConfirmModal({ title: 'Reset content', message: 'Reset the text content to the original CV? Your layout and formatting stay.', confirmText: 'Reset' }))) return;
     data = clone(original);
     page.innerHTML = sanitize(pristineMarkup);
     render(data);
@@ -1851,8 +1851,8 @@
     });
     page.querySelectorAll('[style]').forEach((n) => n.removeAttribute('style'));
   }
-  function resetFormatting() {
-    if (!confirm('Reset all formatting and layout to the defaults? Your text stays.')) return;
+  async function resetFormatting() {
+    if (!(await openConfirmModal({ title: 'Reset formatting', message: 'Reset all formatting and layout to the defaults? Your text stays.', confirmText: 'Reset' }))) return;
     const photo = layout.photo;
     layout = { ...defaults, sectionGaps: {}, photo };
     clearInlineFormat();
@@ -2013,7 +2013,7 @@
       return;
     }
     const snapshot = currentSnapshot();
-    if (!confirm('Publish the current CV to the public resume page?')) return;
+    if (!(await openConfirmModal({ title: 'Publish CV', message: 'Publish the current CV to the public resume page?', confirmText: 'Publish' }))) return;
     if (publishStatus) publishStatus.textContent = 'Publishing\u2026';
     try {
       const parsed = JSON.parse(snapshot);
@@ -2055,7 +2055,12 @@
     authSubmit = $('auth-submit'),
     logoutModal = $('logout-modal'),
     logoutCancel = $('logout-cancel'),
-    logoutConfirm = $('logout-confirm');
+    logoutConfirm = $('logout-confirm'),
+    confirmModal = $('confirm-modal'),
+    confirmTitle = $('confirm-modal-title'),
+    confirmMessage = $('confirm-modal-message'),
+    confirmCancel = $('confirm-cancel'),
+    confirmOk = $('confirm-ok');
   let authed = false;
   function setAuthed(v) {
     authed = !!v;
@@ -2116,6 +2121,30 @@
     logoutModal.hidden = true;
     const target = logoutReturnFocus && logoutReturnFocus.focus ? logoutReturnFocus : authBtn;
     logoutReturnFocus = null;
+    if (target && target.focus) target.focus();
+  }
+  let confirmResolver = null;
+  let confirmReturnFocus = null;
+  function openConfirmModal(opts) {
+    opts = opts || {};
+    if (!confirmModal) return Promise.resolve(false);
+    confirmReturnFocus = document.activeElement;
+    if (confirmTitle) confirmTitle.textContent = opts.title || 'Confirm';
+    if (confirmMessage) confirmMessage.textContent = opts.message || '';
+    if (confirmCancel) confirmCancel.textContent = opts.cancelText || 'Cancel';
+    if (confirmOk) confirmOk.textContent = opts.confirmText || 'Confirm';
+    confirmModal.hidden = false;
+    if (confirmOk) confirmOk.focus();
+    return new Promise((resolve) => { confirmResolver = resolve; });
+  }
+  function closeConfirmModal(result) {
+    if (!confirmModal || confirmModal.hidden) return;
+    confirmModal.hidden = true;
+    const resolver = confirmResolver;
+    confirmResolver = null;
+    if (resolver) resolver(!!result);
+    const target = confirmReturnFocus && confirmReturnFocus.focus ? confirmReturnFocus : (authBtn || document.body);
+    confirmReturnFocus = null;
     if (target && target.focus) target.focus();
   }
   async function submitLogin() {
@@ -2180,6 +2209,11 @@
   if (logoutModal) logoutModal.addEventListener('click', (e) => {
     if (e.target === logoutModal) closeLogoutModal();
   });
+  if (confirmCancel) confirmCancel.addEventListener('click', () => closeConfirmModal(false));
+  if (confirmOk) confirmOk.addEventListener('click', () => closeConfirmModal(true));
+  if (confirmModal) confirmModal.addEventListener('click', (e) => {
+    if (e.target === confirmModal) closeConfirmModal(false);
+  });
   const authForm = $('auth-form');
   if (authForm) {
     authForm.addEventListener('submit', (e) => {
@@ -2188,6 +2222,13 @@
     });
   }
   document.addEventListener('keydown', (e) => {
+    if (confirmModal && !confirmModal.hidden) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeConfirmModal(false);
+      }
+      return;
+    }
     if (logoutModal && !logoutModal.hidden) {
       if (e.key === 'Escape') {
         e.preventDefault();
