@@ -93,6 +93,8 @@ test('CSS sanitizer blocks url(), expression and unknown properties', () => {
   assert.equal(sanitizeStyle('color: #fff; background-image: url(http://x/y)'), 'color: #fff');
   assert.equal(sanitizeStyle('width: expression(alert(1)); color: red'), 'color: red');
   assert.equal(sanitizeStyle('position: fixed; color: red'), 'color: red');
+  assert.equal(sanitizeStyle('background: image-set("https://evil/x.png") 1x'), '');
+  assert.equal(sanitizeStyle('background: var(--custom)'), '');
   assert.equal(sanitizeStyle('font-family: "Times New Roman", serif'), 'font-family: "Times New Roman", serif');
 });
 

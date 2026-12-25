@@ -130,7 +130,7 @@ export function sanitizeStyle(value) {
     let val = decl.slice(idx + 1).trim();
     if (!ALLOWED_CSS_PROPS.has(prop)) continue;
     if (!val || val.length > MAX_STYLE_LENGTH) continue;
-    if (/[<>\\{}]|url\s*\(|expression\s*\(|@import|javascript:|behavior\s*:|-moz-binding/i.test(val)) continue;
+    if (/[<>\\{}]|url\s*\(|image-set\s*\(|cross-fade\s*\(|element\s*\(|paint\s*\(|expression\s*\(|@import|javascript:|behavior\s*:|-moz-binding|var\s*\(\s*--/i.test(val)) continue;
     val = val.replace(/!important/gi, '').trim();
     if (!val) continue;
     if (!/^[#a-zA-Z0-9\s,.%'"()+\-*/]+$/.test(val)) continue;
