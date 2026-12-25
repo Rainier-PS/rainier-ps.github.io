@@ -1243,6 +1243,8 @@
   }
   function openSizeMenu() {
     if (!sizeMenu) return;
+    const st = $('font-size-menu-toggle');
+    if (st) st.setAttribute('aria-expanded', 'true');
     const cur = fmtSize(parseFloat(sizeInput.value) || 0);
     sizeMenu.querySelectorAll('[data-size]').forEach((b) => {
       const on = b.dataset.size === cur;
@@ -1256,6 +1258,8 @@
     if (!sizeMenu) return;
     sizeMenu.hidden = true;
     sizeInput.setAttribute('aria-expanded', 'false');
+    const st = $('font-size-menu-toggle');
+    if (st) st.setAttribute('aria-expanded', 'false');
   }
   let choosingSize = false;
   sizeInput.addEventListener('focus', () => {
@@ -1322,9 +1326,13 @@
     if (!zoomMenu) return;
     zoomMenu.hidden = true;
     if (zoomInput) zoomInput.setAttribute('aria-expanded', 'false');
+    const zt = $('zoom-menu-toggle');
+    if (zt) zt.setAttribute('aria-expanded', 'false');
   }
   function openZoomMenu() {
     if (!zoomMenu) return;
+    const zt = $('zoom-menu-toggle');
+    if (zt) zt.setAttribute('aria-expanded', 'true');
     const cur = zoomInput ? zoomInput.value.trim().toLowerCase() : '';
     zoomMenu.querySelectorAll('[data-zoom]').forEach((b) => {
       const key = b.dataset.zoom.toLowerCase();
@@ -1418,6 +1426,22 @@
     if (!inSize) closeSizeMenu();
     if (!inZoom) closeZoomMenu();
   });
+  const zoomToggle = $('zoom-menu-toggle');
+  if (zoomToggle) {
+    zoomToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (zoomMenu && zoomMenu.hidden) openZoomMenu();
+      else closeZoomMenu();
+    });
+  }
+  const sizeToggle = $('font-size-menu-toggle');
+  if (sizeToggle) {
+    sizeToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (sizeMenu && sizeMenu.hidden) openSizeMenu();
+      else closeSizeMenu();
+    });
+  }
   syncZoomControl();
 
   const alignOrder = ['left', 'center', 'right', 'justify'];
