@@ -1421,8 +1421,8 @@
   // update pointerdown close handler to include zoom menu
   // (existing handler below remains; add zoom close here via override)
   document.addEventListener('pointerdown', (e) => {
-    const inSize = !!(e.target.closest('#font-size') || e.target.closest('#font-size-menu'));
-    const inZoom = !!(e.target.closest('#zoom') || e.target.closest('#zoom-menu'));
+    const inSize = !!(e.target.closest('#font-size') || e.target.closest('#font-size-menu') || e.target.closest('#font-size-menu-toggle') || e.target.closest('.font-size-control'));
+    const inZoom = !!(e.target.closest('#zoom') || e.target.closest('#zoom-menu') || e.target.closest('#zoom-menu-toggle') || e.target.closest('.font-size-control'));
     if (!inSize) closeSizeMenu();
     if (!inZoom) closeZoomMenu();
   });
