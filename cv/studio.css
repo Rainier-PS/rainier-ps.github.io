@@ -2510,3 +2510,13 @@ select:focus {
     max-width: none;
   }
 }
+
+/* Make auth state clearer. */
+.btn.is-authed {
+  background: #1d5bc4;
+  color: #fff;
+  border-color: #1d5bc4;
+}
+.btn.is-authed:hover {
+  background: #1749a3;
+}

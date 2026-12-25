@@ -2052,7 +2052,10 @@
     authPassword = $('auth-password'),
     authError = $('auth-error'),
     authCancel = $('auth-cancel'),
-    authSubmit = $('auth-submit');
+    authSubmit = $('auth-submit'),
+    logoutModal = $('logout-modal'),
+    logoutCancel = $('logout-cancel'),
+    logoutConfirm = $('logout-confirm');
   let authed = false;
   function setAuthed(v) {
     authed = !!v;
@@ -2060,6 +2063,9 @@
       const label = authed ? 'Logout' : 'Login';
       authBtn.setAttribute('aria-label', label);
       authBtn.setAttribute('title', label);
+      const use = authBtn.querySelector('use');
+      if (use) use.setAttribute('href', authed ? '#i-logout' : '#i-user');
+      authBtn.classList.toggle('is-authed', authed);
     }
   }
   async function checkSession() {
@@ -2096,6 +2102,20 @@
     authModal.hidden = true;
     const target = authReturnFocus && authReturnFocus.focus ? authReturnFocus : authBtn;
     authReturnFocus = null;
+    if (target && target.focus) target.focus();
+  }
+  let logoutReturnFocus = null;
+  function openLogoutModal() {
+    if (!logoutModal) return;
+    logoutReturnFocus = document.activeElement;
+    logoutModal.hidden = false;
+    if (logoutConfirm) logoutConfirm.focus();
+  }
+  function closeLogoutModal() {
+    if (!logoutModal || logoutModal.hidden) return;
+    logoutModal.hidden = true;
+    const target = logoutReturnFocus && logoutReturnFocus.focus ? logoutReturnFocus : authBtn;
+    logoutReturnFocus = null;
     if (target && target.focus) target.focus();
   }
   async function submitLogin() {
@@ -2141,18 +2161,24 @@
     try {
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     } catch (e) {}
+    closeLogoutModal();
     setAuthed(false);
-    announce('Logged out');
+    showToast('Logged out', 'info');
   }
   if (authBtn) {
     authBtn.addEventListener('click', () => {
-      if (authed) doLogout();
+      if (authed) openLogoutModal();
       else openAuthModal();
     });
   }
   if (authCancel) authCancel.addEventListener('click', closeAuthModal);
   if (authModal) authModal.addEventListener('click', (e) => {
     if (e.target === authModal) closeAuthModal();
+  });
+  if (logoutCancel) logoutCancel.addEventListener('click', closeLogoutModal);
+  if (logoutConfirm) logoutConfirm.addEventListener('click', doLogout);
+  if (logoutModal) logoutModal.addEventListener('click', (e) => {
+    if (e.target === logoutModal) closeLogoutModal();
   });
   const authForm = $('auth-form');
   if (authForm) {
@@ -2162,6 +2188,13 @@
     });
   }
   document.addEventListener('keydown', (e) => {
+    if (logoutModal && !logoutModal.hidden) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeLogoutModal();
+      }
+      return;
+    }
     if (!authModal || authModal.hidden) return;
     if (e.key === 'Escape') {
       e.preventDefault();
