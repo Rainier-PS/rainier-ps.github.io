@@ -113,7 +113,7 @@
     wrap.hidden = state !== 'ready';
   }
 
-  const CACHE_KEY = 'cv-public-cache-v1';
+  const CACHE_KEY = 'cv-public-cache-v1:' + location.origin;
   const CACHE_TTL_MS = 5 * 60 * 1000;
   let memoryCache = null;
 
