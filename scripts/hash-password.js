@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// Generates an ADMIN_PASSWORD_HASH value from a password entered privately.
-// Usage: node scripts/hash-password.js
-// The password is read from stdin with echo disabled.
 
 const { webcrypto } = require('node:crypto');
 const crypto = webcrypto;
@@ -33,6 +30,43 @@ async function hashPassword(password) {
   return 'pbkdf2-sha256$' + PBKDF2_ITERATIONS + '$' + b64urlEncode(salt) + '$' + b64urlEncode(hash);
 }
 
+function createInputState() {
+  return { chars: [], done: false, cancelled: false, erased: 0 };
+}
+
+function isControlCharacter(code) {
+  return code < 0x20 || code === 0x7f || (code >= 0x80 && code <= 0x9f);
+}
+
+function applyChunk(state, chunk) {
+  if (state.done || state.cancelled) return state;
+  for (const ch of chunk) {
+    const code = ch.codePointAt(0);
+    if (ch === '\u0003') {
+      state.cancelled = true;
+      return state;
+    }
+    if (ch === '\r' || ch === '\n' || ch === '\u0004') {
+      state.done = true;
+      return state;
+    }
+    if (ch === '\u007f' || ch === '\b') {
+      if (state.chars.length > 0) {
+        state.chars.pop();
+        state.erased++;
+      }
+      continue;
+    }
+    if (isControlCharacter(code)) continue;
+    state.chars.push(ch);
+  }
+  return state;
+}
+
+function getInputPassword(state) {
+  return state.chars.join('');
+}
+
 let _stdinLines = null;
 let _stdinIndex = 0;
 async function readPassword(prompt) {
@@ -56,48 +90,65 @@ async function readPassword(prompt) {
     stdin.setRawMode(true);
     stdin.resume();
     stdin.setEncoding('utf8');
-    let password = '';
-    const onData = (ch) => {
-      if (ch === '\n' || ch === '\r' || ch === '\u0004') {
-        stdin.setRawMode(false);
-        stdin.pause();
-        stdin.removeListener('data', onData);
+    const state = createInputState();
+    const cleanup = () => {
+      stdin.setRawMode(false);
+      stdin.pause();
+      stdin.removeListener('data', onData);
+    };
+    const onData = (chunk) => {
+      const before = state.chars.length;
+      const erasedBefore = state.erased;
+      applyChunk(state, chunk);
+      const after = state.chars.length;
+      const erasedNow = state.erased - erasedBefore;
+      if (erasedNow > 0) process.stdout.write('\b \b'.repeat(erasedNow));
+      if (after > before) process.stdout.write('*'.repeat(after - before));
+      if (state.cancelled) {
+        cleanup();
         process.stdout.write('\n');
-        resolve(password);
-        return;
-      }
-      if (ch === '\u0003') {
         process.exit(1);
       }
-      if (ch === '\u007f' || ch === '\b') {
-        if (password.length > 0) {
-          password = password.slice(0, -1);
-          process.stdout.write('\b \b');
-        }
-        return;
+      if (state.done) {
+        cleanup();
+        process.stdout.write('\n');
+        resolve(getInputPassword(state));
       }
-      password += ch;
-      process.stdout.write('*');
     };
     stdin.on('data', onData);
   });
 }
 
-(async () => {
-  const p1 = await readPassword('Enter password: ');
-  const p2 = await readPassword('Confirm password: ');
-  if (p1 !== p2) {
-    console.error('Passwords do not match.');
+if (require.main === module) {
+  (async () => {
+    const p1 = await readPassword('Enter password: ');
+    const p2 = await readPassword('Confirm password: ');
+    if (p1 !== p2) {
+      console.error('Passwords do not match.');
+      process.exit(1);
+    }
+    if (p1.length < 8) {
+      console.error('Password must be at least 8 characters.');
+      process.exit(1);
+    }
+    const hash = await hashPassword(p1);
+    console.log('\nADMIN_PASSWORD_HASH=' + hash);
+    console.log('\nSet this value as an encrypted secret in Cloudflare Pages.');
+  })().catch((e) => {
+    console.error(e);
     process.exit(1);
-  }
-  if (p1.length < 8) {
-    console.error('Password must be at least 8 characters.');
-    process.exit(1);
-  }
-  const hash = await hashPassword(p1);
-  console.log('\nADMIN_PASSWORD_HASH=' + hash);
-  console.log('\nSet this value as an encrypted secret in Cloudflare Pages.');
-})().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+  });
+}
+
+module.exports = {
+  PBKDF2_ITERATIONS,
+  SALT_BYTES,
+  HASH_BYTES,
+  b64urlEncode,
+  hashPassword,
+  createInputState,
+  isControlCharacter,
+  applyChunk,
+  getInputPassword,
+  readPassword,
+};
