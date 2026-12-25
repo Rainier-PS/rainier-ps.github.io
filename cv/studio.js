@@ -177,11 +177,33 @@
     if (pg) pg.style.transform = 'scale(' + q + ')';
   }
   let fitFrame = 0;
+  let zoomMode = 'percent';
+  let zoomPercent = 100;
+  function applyZoomPercent(pct) {
+    const app = document.querySelector('.app'),
+      stage = document.querySelector('.paper-stage');
+    if (!app || !stage) return;
+    const scale = Math.max(0.1, Math.min(4, (parseFloat(pct) || 100) / 100)),
+      q = Math.round(scale * 1000) / 1000;
+    zoomPercent = q * 100;
+    app.style.setProperty('--fit', q >= 0.999 ? '1' : String(q));
+    const wrap = stage.querySelector('.paper-wrap'),
+      pg = stage.querySelector('.cv-page');
+    if (wrap) {
+      wrap.style.width = 210 * q + 'mm';
+      wrap.style.height = 297 * q + 'mm';
+    }
+    if (pg) pg.style.transform = 'scale(' + q + ')';
+  }
+  function applyZoom() {
+    if (zoomMode === 'fit') applyFit();
+    else applyZoomPercent(zoomPercent);
+  }
   function fitSoon() {
     if (fitFrame) return;
     fitFrame = requestAnimationFrame(() => {
       fitFrame = 0;
-      applyFit();
+      applyZoom();
     });
   }
   function addSectionGuides() {
@@ -1072,7 +1094,9 @@
     .querySelectorAll('[data-cmd]')
     .forEach((b) => b.addEventListener('click', () => command(b.dataset.cmd)));
   const sizeInput = $('font-size'),
-    sizeMenu = $('font-size-menu');
+    sizeMenu = $('font-size-menu'),
+    zoomInput = $('zoom'),
+    zoomMenu = $('zoom-menu');
   const fmtSize = (v) => String(Math.round(v * 10) / 10);
   function selectionElement() {
     const sel = window.getSelection();
@@ -1294,6 +1318,108 @@
       applyFontSize((parseFloat(sizeInput.value) || 11) + 1);
     }
   });
+  function closeZoomMenu() {
+    if (!zoomMenu) return;
+    zoomMenu.hidden = true;
+    if (zoomInput) zoomInput.setAttribute('aria-expanded', 'false');
+  }
+  function openZoomMenu() {
+    if (!zoomMenu) return;
+    const cur = zoomInput ? zoomInput.value.trim().toLowerCase() : '';
+    zoomMenu.querySelectorAll('[data-zoom]').forEach((b) => {
+      const key = b.dataset.zoom.toLowerCase();
+      const on = key === cur || (cur !== 'fit' && key === String(parseInt(cur, 10)));
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    zoomMenu.hidden = false;
+    if (zoomInput) zoomInput.setAttribute('aria-expanded', 'true');
+  }
+  let choosingZoom = false;
+  function syncZoomControl() {
+    if (!zoomInput) return;
+    zoomInput.value = zoomMode === 'fit' ? 'Fit' : String(Math.round(zoomPercent));
+  }
+  function applyZoomOption(opt) {
+    const v = String(opt).trim().toLowerCase();
+    if (v === 'fit') {
+      zoomMode = 'fit';
+      syncZoomControl();
+      applyFit();
+    } else {
+      const num = parseFloat(v.replace('%', ''));
+      if (!isFinite(num) || num <= 0) return;
+      zoomMode = 'percent';
+      applyZoomPercent(num);
+      syncZoomControl();
+    }
+  }
+  function applyZoomFromInput() {
+    if (!zoomInput) return;
+    const v = zoomInput.value.trim().toLowerCase();
+    if (v === 'fit') {
+      applyZoomOption('fit');
+      return;
+    }
+    const num = parseFloat(v.replace('%', ''));
+    if (isFinite(num) && num > 0) {
+      zoomMode = 'percent';
+      applyZoomPercent(num);
+      syncZoomControl();
+    } else {
+      syncZoomControl();
+    }
+  }
+  if (zoomInput) {
+    zoomInput.addEventListener('focus', () => {
+      zoomInput.select();
+      openZoomMenu();
+    });
+    zoomInput.addEventListener('click', () => {
+      zoomInput.select();
+      openZoomMenu();
+    });
+    zoomInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyZoomFromInput();
+        closeZoomMenu();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        syncZoomControl();
+        closeZoomMenu();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        openZoomMenu();
+      }
+    });
+    zoomInput.addEventListener('change', () => {
+      if (!choosingZoom) applyZoomFromInput();
+    });
+  }
+  if (zoomMenu) {
+    zoomMenu.addEventListener('mousedown', (e) => e.preventDefault());
+    zoomMenu.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-zoom]');
+      if (!b) return;
+      choosingZoom = true;
+      applyZoomOption(b.dataset.zoom);
+      closeZoomMenu();
+      setTimeout(() => {
+        choosingZoom = false;
+      }, 0);
+    });
+  }
+  // update pointerdown close handler to include zoom menu
+  // (existing handler below remains; add zoom close here via override)
+  document.addEventListener('pointerdown', (e) => {
+    const inSize = !!(e.target.closest('#font-size') || e.target.closest('#font-size-menu'));
+    const inZoom = !!(e.target.closest('#zoom') || e.target.closest('#zoom-menu'));
+    if (!inSize) closeSizeMenu();
+    if (!inZoom) closeZoomMenu();
+  });
+  syncZoomControl();
+
   const alignOrder = ['left', 'center', 'right', 'justify'];
   const alignCmds = {
     left: 'justifyLeft',
@@ -2632,5 +2758,5 @@
   if (window.innerWidth > 900) layout.sideHidden = false;
   applyLayout();
   save();
-  applyFit();
+  applyZoom();
 })();
