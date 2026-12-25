@@ -11,6 +11,7 @@ Check out this site live at: [Live Site](https://rainier-ps.github.io/)!
 - The hero **CV** button opens the public resume at `/resume/`.
 - The terminal also opens the public resume at `~/cv`. Run `open cv` or `cat cv`.
 - The public resume shows only the latest published CV: `https://rainier-ps.pages.dev/resume/`
+- Security response headers (including clickjacking protection) live in `_headers` for Cloudflare Pages.
 - The CV editor is hidden at `/cv/`. It is not linked from the site, has `noindex`, and is blocked in `robots.txt`.
 - The editor stores drafts in `localStorage` under `rainier-cv-editor-v3`. Drafts stay local until you publish.
 - CV content lives in `data/cv-data.js`. The default headshot lives in `data/photo-default.js`.

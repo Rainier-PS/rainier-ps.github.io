@@ -1,0 +1,10 @@
+# Cloudflare Pages response headers.
+# The per-page CSP meta tags keep their own script and style rules; this
+# header adds the framing rule that meta tags cannot enforce.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000

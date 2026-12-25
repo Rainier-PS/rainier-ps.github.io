@@ -2,7 +2,7 @@
 
 ## Overview
 
-A static portfolio website for Rainier Pearson Saputra, hosted on **GitHub Pages** at `https://rainier-ps.github.io/`. Built entirely with vanilla HTML, CSS, and JavaScript, with no frameworks and no build tools.
+A static portfolio website for Rainier Pearson Saputra, hosted on **GitHub Pages** at `https://rainier-ps.github.io/`. The CV publishing system runs on **Cloudflare Pages** (`rainier-ps` project) with a D1 database; see the CV Publishing System section below. Built entirely with vanilla HTML, CSS, and JavaScript, with no frameworks and no build tools.
 
 The site serves as a personal portfolio showcasing projects, awards, publications, interactive labs, and a terminal-style interface.
 
@@ -81,10 +81,11 @@ The site serves as a personal portfolio showcasing projects, awards, publication
 
 ### Static Site, No Backend
 
-The site is fully static. All content is fetched client-side from JSON files at runtime. There is no server, database, or API except:
+The portfolio pages are static. All content is fetched client-side from JSON files at runtime. The only server-side API is the CV publishing system in `functions/`, deployed on Cloudflare Pages with D1. External services used by the pages:
 
 1. **GitHub Contributions API** - `github-contributions-api.jogruber.de` for contribution graph data
 2. **CDNs** - `cdnjs.cloudflare.com` (GSAP), `unpkg.com` (Lucide icons), `fonts.googleapis.com` (fonts)
+3. **CV publishing API** - `/api/cv/public`, `/api/cv/publish`, `/api/auth/*` on Cloudflare Pages
 
 ### Data Loading Pattern
 
@@ -428,10 +429,12 @@ Inline `style` attributes are avoided on most pages because the Content-Security
 
 ## Hosting & Deployment
 
-- **Host:** GitHub Pages (free, global CDN via Fastly)
-- **Domain:** `rainier-ps.github.io` (GitHub-provided subdomain)
-- **HTTPS:** Enforced by GitHub Pages with auto-renewing Let's Encrypt certificates
+- **Portfolio host:** GitHub Pages (free, global CDN via Fastly) at `https://rainier-ps.github.io/`
+- **CV publishing host:** Cloudflare Pages (project `rainier-ps`) at `https://rainier-ps.pages.dev/`; the published resume is `/resume/`
+- **Domain:** `rainier-ps.github.io` for the portfolio, `rainier-ps.pages.dev` for the CV editor and resume
+- **HTTPS:** Enforced by both hosts
 - **Deployment:** Push to `main` branch → automatic deployment
+- **Response headers:** `_headers` (Cloudflare Pages) adds `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS. Meta tags cannot enforce `frame-ancestors`, so this file is the real clickjacking protection.
 
 ---
 
@@ -643,8 +646,9 @@ Published markup is parsed by a small HTML tokenizer and rebuilt from an
 allow-list (`functions/_lib/validation.js`). Unsafe tags, attributes, event
 handlers and URL schemes are dropped. Inline CSS is filtered against a property
 and value allow-list. CSP is a second layer, not a replacement for this check.
-The editor and resume CSPs include `frame-ancestors 'none'`, so both pages
-cannot be framed (clickjacking).
+The `_headers` file sends `Content-Security-Policy: frame-ancestors 'none'`, so
+the editor and resume pages cannot be framed (clickjacking). A meta tag cannot
+enforce `frame-ancestors`; do not remove the `_headers` rule.
 
 ### Rollback
 

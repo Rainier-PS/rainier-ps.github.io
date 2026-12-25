@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
-const { webcrypto } = require('node:crypto');
+import { webcrypto } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+
 const crypto = webcrypto;
 
 const PBKDF2_ITERATIONS = 100000;
@@ -119,7 +121,7 @@ async function readPassword(prompt) {
   });
 }
 
-if (require.main === module) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   (async () => {
     const p1 = await readPassword('Enter password: ');
     const p2 = await readPassword('Confirm password: ');
@@ -140,7 +142,7 @@ if (require.main === module) {
   });
 }
 
-module.exports = {
+export {
   PBKDF2_ITERATIONS,
   SALT_BYTES,
   HASH_BYTES,

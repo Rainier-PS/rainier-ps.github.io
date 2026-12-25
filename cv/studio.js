@@ -491,6 +491,13 @@
       const num = document.createElement('input');
       num.type = 'number';
       num.className = 'slider-number';
+      const lab = range.id ? document.querySelector('label[for="' + range.id + '"]') : null;
+      if (lab) {
+        const clone = lab.cloneNode(true);
+        clone.querySelectorAll('output, button').forEach((n) => n.remove());
+        const labelText = clone.textContent.replace(/\s+/g, ' ').trim();
+        if (labelText) num.setAttribute('aria-label', labelText);
+      }
       num.min = range.min;
       num.max = range.max;
       num.step = range.step || 1;
@@ -2040,8 +2047,16 @@
       setAuthed(false);
     }
   }
+  let authReturnFocus = null;
+  function authFocusable() {
+    if (!authModal) return [];
+    return [...authModal.querySelectorAll('button, input, [href], [tabindex]:not([tabindex="-1"])')].filter(
+      (n) => !n.disabled && !n.hidden,
+    );
+  }
   function openAuthModal() {
     if (!authModal) return;
+    authReturnFocus = document.activeElement;
     authModal.hidden = false;
     if (authPassword) {
       authPassword.value = '';
@@ -2053,7 +2068,11 @@
     }
   }
   function closeAuthModal() {
-    if (authModal) authModal.hidden = true;
+    if (!authModal || authModal.hidden) return;
+    authModal.hidden = true;
+    const target = authReturnFocus && authReturnFocus.focus ? authReturnFocus : authBtn;
+    authReturnFocus = null;
+    if (target && target.focus) target.focus();
   }
   async function submitLogin() {
     const pw = authPassword ? authPassword.value : '';
@@ -2111,13 +2130,34 @@
   if (authModal) authModal.addEventListener('click', (e) => {
     if (e.target === authModal) closeAuthModal();
   });
-  if (authSubmit) authSubmit.addEventListener('click', submitLogin);
-  if (authPassword) {
-    authPassword.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submitLogin();
-      if (e.key === 'Escape') closeAuthModal();
+  const authForm = $('auth-form');
+  if (authForm) {
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitLogin();
     });
   }
+  document.addEventListener('keydown', (e) => {
+    if (!authModal || authModal.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeAuthModal();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const items = authFocusable();
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || !authModal.contains(active))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (active === last || !authModal.contains(active))) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
   checkSession();
   const sideTabs = [...document.querySelectorAll('.side-tab')];
   function selectTab(tab) {

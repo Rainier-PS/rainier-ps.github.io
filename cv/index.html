@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>CV Editor</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet" /><link rel="stylesheet" href="studio.css">
-<link rel="icon" href="../images/site/Rainier%20Pearson%20Saputra-Favicon.svg" type="image/svg+xml">
+<title>CV Editor</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; base-uri 'self'; form-action 'self'"><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet" /><link rel="stylesheet" href="studio.css">
+<link rel="icon" href="../images/site/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="../favicon.ico" sizes="any">
 </head>
 <body>
@@ -92,7 +92,7 @@
    <button id="edit-toggle" class="tool active" type="button" title="Editing on. Click to switch to view." aria-label="Editing on. Click to switch to view." aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pencil"/></svg></button>
    <button id="header-toggle" class="tool" type="button" title="Hide header" aria-label="Hide header" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
   </div>
-  <div class="paper-stage"><div class="paper-wrap"><main id="cv" class="cv-page" aria-label="CV" tabindex="-1">
+  <div class="paper-stage"><div class="paper-wrap"><div id="cv" class="cv-page" role="region" aria-label="CV" tabindex="-1">
    <header class="cv-header"><div class="identity"><h1 id="name"></h1><p id="headline" class="headline"></p></div><div class="photo-column" id="photo-column" contenteditable="false" title="Click to add or change the profile photo"><img id="photo" class="photo" alt="Profile photo" hidden><span class="photo-hint">Add photo</span></div><div class="header-handle" id="header-handle" title="Drag to resize name and photo columns"><span></span></div><div class="header-content-guide" id="header-content-guide" contenteditable="false" title="Drag to adjust spacing between header and content"></div></header>
    <div class="cv-columns" id="cv-columns"><div class="main-column">
     <section class="cv-section" id="experience-section"><h2>Experience</h2><div id="experience" class="entry-list"></div></section>
@@ -104,21 +104,24 @@
     <section class="cv-section"><h2>Languages</h2><p id="languages" class="body-copy"></p></section>
     <section class="cv-section" id="contact-section"><h2>Contact</h2><address id="contact" class="contact"></address></section>
    </aside></div>
-  </main></div></div>
+  </div></div></div>
   <div class="canvas-foot"><span>A4 · Portrait</span><span>Click text to edit · Select text to format</span></div>
  </section>
 </main>
 <input id="photo-input" type="file" accept="image/*" aria-label="Profile photo" hidden>
-<div id="auth-modal" class="auth-modal" hidden>
+<div id="auth-modal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
  <div class="auth-modal-card">
-  <h2>Owner login</h2>
-  <p class="auth-modal-hint">Enter the admin password to enable publishing.</p>
-  <input id="auth-password" type="password" autocomplete="current-password" placeholder="Password" />
-  <div id="auth-error" class="auth-modal-error" hidden></div>
-  <div class="auth-modal-actions">
-   <button class="btn ghost" id="auth-cancel" type="button">Cancel</button>
-   <button class="btn primary" id="auth-submit" type="button">Login</button>
-  </div>
+  <h2 id="auth-modal-title">Owner login</h2>
+  <form id="auth-form" novalidate>
+   <p class="auth-modal-hint">Enter the admin password to enable publishing.</p>
+   <label class="sr-only" for="auth-password">Admin password</label>
+   <input id="auth-password" type="password" autocomplete="current-password" placeholder="Password" required />
+   <div id="auth-error" class="auth-modal-error" role="alert" hidden></div>
+   <div class="auth-modal-actions">
+    <button class="btn ghost" id="auth-cancel" type="button">Cancel</button>
+    <button class="btn primary" id="auth-submit" type="submit">Login</button>
+   </div>
+  </form>
  </div>
 </div>
 <script src="../data/cv-data.js"></script><script src="../data/photo-default.js"></script><script src="export-formats.js"></script><script src="studio.js"></script>

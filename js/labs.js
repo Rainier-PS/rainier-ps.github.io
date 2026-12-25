@@ -19,7 +19,7 @@
     canvas.height = config.size * config.scale;
     const ctx = canvas.getContext("2d");
 
-    const DEFAULT_IMAGE = "https://raw.githubusercontent.com/Rainier-PS/rainier-ps.github.io/main/images/site/Rainier%20Pearson%20Saputra-Avatar.svg";
+    const DEFAULT_IMAGE = "images/site/profile-440.avif";
 
     let sourceData = null;
     let baseImageCanvas = document.createElement("canvas");

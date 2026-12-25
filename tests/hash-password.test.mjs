@@ -1,13 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { verifyPassword } from '../functions/_lib/auth.js';
-
-const require = createRequire(import.meta.url);
-const { createInputState, applyChunk, getInputPassword, hashPassword } = require('../scripts/hash-password.js');
+import { createInputState, applyChunk, getInputPassword, hashPassword } from '../scripts/hash-password.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const scriptPath = join(root, 'scripts', 'hash-password.js');
 

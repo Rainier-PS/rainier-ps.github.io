@@ -218,9 +218,15 @@ button {
   background: #cfe2fb;
   color: #111;
 }
+/* The CV paper stays white in dark mode. Keep the selected text dark so it
+   stays readable on the paper and on the dark panels. */
 [data-theme="dark"] ::selection {
-  background: var(--accent-soft);
-  color: var(--ink);
+  background: #8fc2f7;
+  color: #0a1018;
+}
+.cv-page ::selection {
+  background: #cfe2fb;
+  color: #111;
 }
 
 .icon-sprite {

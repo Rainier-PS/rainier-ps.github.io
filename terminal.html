@@ -5,19 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Terminal | Rainier Pearson Saputra</title>
   <link rel="stylesheet" href="css/terminal.css">
-  <link rel="icon"
-    href="https://raw.githubusercontent.com/Rainier-PS/rainier-ps.github.io/main/images/site/Rainier%20Pearson%20Saputra-Favicon.svg"
-    type="image/svg+xml" />
+  <link rel="icon" href="images/site/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="images/site/apple-touch-icon.png" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self'; font-src 'self'; img-src 'self' https://raw.githubusercontent.com; connect-src 'self' https://raw.githubusercontent.com https://github-contributions-api.jogruber.de; base-uri 'self'; form-action 'self'" />
 </head>
 <body class="terminal-body">
-  <div id="terminal" class="terminal">
+  <main id="terminal" class="terminal" aria-label="Terminal">
+    <h1 class="sr-only">Terminal</h1>
     <div id="terminal-output" class="terminal-output" role="log" aria-live="polite" tabindex="0"></div>
     <div class="terminal-input-line">
       <span id="prompt" class="prompt"></span>
       <input id="terminal-input" class="terminal-input" type="text" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Terminal input" />
     </div>
-  </div>
+  </main>
   <script src="js/terminal.js"></script>
 </body>
 </html>

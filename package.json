@@ -1,6 +1,7 @@
 {
   "name": "rainier-ps",
   "private": true,
+  "type": "module",
   "scripts": {
     "test": "node --test"
   }
