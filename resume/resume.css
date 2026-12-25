@@ -79,7 +79,7 @@ body {
   justify-content: center;
   align-items: flex-start;
   width: 100%;
-  padding: 24px 12px 48px;
+  padding: 56px 12px 48px;
 }
 
 .resume-state {
@@ -151,27 +151,76 @@ body {
   z-index: 30;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 9px 15px;
-  border: 1px solid #cfd7e2;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid rgba(207, 215, 226, 0.9);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   color: #111;
   font: 600 14px/1 'DM Sans', system-ui, sans-serif;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.12);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: transform 0.12s ease, background 0.12s ease;
+  box-shadow: 0 8px 22px rgba(17, 24, 39, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
 }
-.resume-fab:hover { background: #ffffff; transform: translateY(-1px); }
+.resume-fab:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(17, 24, 39, 0.18);
+}
 .resume-fab:focus-visible {
   outline: 2px solid #1478d4;
   outline-offset: 2px;
 }
+.resume-fab .ico {
+  width: 18px;
+  height: 18px;
+}
 .resume-home { left: max(12px, env(safe-area-inset-left)); }
 .resume-print { right: max(12px, env(safe-area-inset-right)); }
+
+@media (max-width: 900px) {
+  .resume-fab {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .resume-fab .ico {
+    width: 17px;
+    height: 17px;
+  }
+  .resume-stage {
+    padding-top: 62px;
+  }
+}
+
+@media (max-width: 520px) {
+  .resume-fab {
+    min-height: 42px;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .resume-fab-label {
+    display: none;
+  }
+  .resume-home,
+  .resume-print {
+    width: 42px;
+    justify-content: center;
+    padding: 7px;
+  }
+  .resume-stage {
+    padding-top: 58px;
+  }
+}
+
+@media print {
+  .resume-fab { display: none; }
+}
 
 /* Nicer scrollbar. */
 html {
