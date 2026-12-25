@@ -6,7 +6,7 @@
  * rules below must reset scrolling for this page.
  */
 :root { color-scheme: light dark; }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html,
 body {

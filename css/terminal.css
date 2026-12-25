@@ -1,3 +1,5 @@
+* { -webkit-tap-highlight-color: transparent; }
+
 .sr-only {
     position: absolute;
     width: 1px;
