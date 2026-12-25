@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gridId: 'projects-grid',
     sortBarId: 'sort-bar',
     dataUrl: 'data/projects.json',
-    fallbackUrl: 'https://raw.githubusercontent.com/Rainier-PS/rainier-ps.github.io/main/data/projects.json',
+    fallbackUrl: 'https://rainier-ps.pages.dev/data/projects.json',
     errorPrefix: 'Project loading error',
     errorMessage: 'Unable to load projects at this time.',
     renderFn: renderProjectCard,

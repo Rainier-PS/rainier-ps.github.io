@@ -573,11 +573,11 @@ async function loadJSON(localUrl, remoteUrl) {
 }
 
 function loadProjectsFromJSON() {
-  return loadJSON('data/projects.json', 'https://raw.githubusercontent.com/Rainier-PS/rainier-ps.github.io/main/data/projects.json');
+  return loadJSON('data/projects.json', 'https://rainier-ps.pages.dev/data/projects.json');
 }
 
 function loadAwardsFromJSON() {
-  return loadJSON('data/awards.json', 'https://raw.githubusercontent.com/Rainier-PS/rainier-ps.github.io/main/data/awards.json');
+  return loadJSON('data/awards.json', 'https://rainier-ps.pages.dev/data/awards.json');
 }
 
 function getPerPage() {

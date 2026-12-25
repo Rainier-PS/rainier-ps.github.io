@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gridId: 'awards-grid',
     sortBarId: 'sort-bar',
     dataUrl: 'data/awards.json',
-    fallbackUrl: 'https://raw.githubusercontent.com/Rainier-PS/rainier-ps.github.io/main/data/awards.json',
+    fallbackUrl: 'https://rainier-ps.pages.dev/data/awards.json',
     errorPrefix: 'Award loading error',
     errorMessage: 'Unable to load awards at this time.',
     renderFn: renderAwardCard,

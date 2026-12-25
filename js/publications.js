@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gridId: 'publications-grid',
     sortBarId: 'sort-bar',
     dataUrl: 'data/publications.json',
-    fallbackUrl: 'https://raw.githubusercontent.com/Rainier-PS/rainier-ps.github.io/main/data/publications.json',
+    fallbackUrl: 'https://rainier-ps.pages.dev/data/publications.json',
     errorPrefix: 'Publication loading error',
     errorMessage: 'Unable to load publications at this time.',
     renderFn: renderPubCard,
