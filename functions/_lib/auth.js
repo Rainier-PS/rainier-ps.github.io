@@ -1,12 +1,16 @@
 // Password-based owner authentication for the CV publishing system.
-// Replaces Cloudflare Access. Uses Web Crypto PBKDF2 + signed session cookies.
+// Uses Web Crypto PBKDF2 + signed session cookies with D1-backed revocation.
 
 const PBKDF2_ITERATIONS = 100000;
+// Cloudflare Workers rejects PBKDF2 above 100000 iterations.
+const MAX_ITERATIONS = PBKDF2_ITERATIONS;
 const SALT_BYTES = 16;
 const HASH_BYTES = 32;
 const SESSION_TTL_SECONDS = 24 * 60 * 60; // 24 hours
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX_FAILURES = 5;
+const PUBLISH_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const PUBLISH_LIMIT_MAX = 10;
 const COOKIE_NAME = 'cv_session';
 
 function b64urlEncode(bytes) {
@@ -78,6 +82,9 @@ export async function verifyPassword(password, encoded) {
   if (algo !== 'pbkdf2-sha256') return false;
   const iterations = parseInt(iterStr, 10);
   if (!Number.isFinite(iterations) || iterations < 1) return false;
+  // Hashes above the Workers limit cannot be verified in production, so reject
+  // them here instead of failing at login time.
+  if (iterations > MAX_ITERATIONS) return false;
   let salt, expected;
   try {
     salt = b64urlDecode(saltB64);
@@ -105,9 +112,22 @@ async function hmacKey(secret) {
   );
 }
 
-export async function createSessionToken(secret) {
-  const now = Math.floor(Date.now() / 1000);
-  const payload = { iat: now, exp: now + SESSION_TTL_SECONDS, nonce: b64urlEncode(crypto.getRandomValues(new Uint8Array(16))) };
+function nowSeconds() {
+  return Math.floor(Date.now() / 1000);
+}
+
+export function createSessionId() {
+  return b64urlEncode(crypto.getRandomValues(new Uint8Array(16)));
+}
+
+export async function createSessionToken(secret, sid, ttlSeconds = SESSION_TTL_SECONDS) {
+  const now = nowSeconds();
+  const payload = {
+    iat: now,
+    exp: now + ttlSeconds,
+    nonce: b64urlEncode(crypto.getRandomValues(new Uint8Array(16))),
+    sid,
+  };
   const payloadStr = JSON.stringify(payload);
   const payloadB64 = b64urlEncode(new TextEncoder().encode(payloadStr));
   const key = await hmacKey(secret);
@@ -116,22 +136,23 @@ export async function createSessionToken(secret) {
   return payloadB64 + '.' + sigB64;
 }
 
-export async function verifySessionToken(token, secret) {
-  if (typeof token !== 'string' || typeof secret !== 'string' || !secret) return false;
+// Verifies the signature and expiry. Returns the payload, or null.
+export async function readSessionToken(token, secret) {
+  if (typeof token !== 'string' || typeof secret !== 'string' || !secret) return null;
   const parts = token.split('.');
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
   const [payloadB64, sigB64] = parts;
   let key;
   try {
     key = await hmacKey(secret);
   } catch (e) {
-    return false;
+    return null;
   }
   let sigBytes;
   try {
     sigBytes = b64urlDecode(sigB64);
   } catch (e) {
-    return false;
+    return null;
   }
   let valid = false;
   try {
@@ -139,16 +160,20 @@ export async function verifySessionToken(token, secret) {
   } catch (e) {
     valid = false;
   }
-  if (!valid) return false;
+  if (!valid) return null;
   let payload;
   try {
     payload = JSON.parse(new TextDecoder().decode(b64urlDecode(payloadB64)));
   } catch (e) {
-    return false;
+    return null;
   }
-  const now = Math.floor(Date.now() / 1000);
-  if (typeof payload.exp !== 'number' || payload.exp < now) return false;
-  return true;
+  if (!payload || typeof payload !== 'object') return null;
+  if (typeof payload.exp !== 'number' || payload.exp < nowSeconds()) return null;
+  return payload;
+}
+
+export async function verifySessionToken(token, secret) {
+  return (await readSessionToken(token, secret)) !== null;
 }
 
 export function getSessionTokenFromRequest(request) {
@@ -165,12 +190,47 @@ export function getSessionTokenFromRequest(request) {
   return null;
 }
 
+export async function getSessionIdFromRequest(request, env) {
+  const secret = env && env.SESSION_SECRET;
+  if (!secret) return null;
+  const token = getSessionTokenFromRequest(request);
+  if (!token) return null;
+  const payload = await readSessionToken(token, secret);
+  if (!payload || typeof payload.sid !== 'string' || !payload.sid) return null;
+  return payload.sid;
+}
+
+export async function createSession(env, sid) {
+  if (!env || !env.CV_DB) throw new Error('CV_DB binding missing');
+  const now = nowSeconds();
+  await env.CV_DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now).run();
+  await env.CV_DB.prepare(
+    'INSERT OR REPLACE INTO sessions (sid, created_at, expires_at) VALUES (?, ?, ?)',
+  )
+    .bind(sid, now, now + SESSION_TTL_SECONDS)
+    .run();
+}
+
+export async function deleteSession(env, sid) {
+  if (!env || !env.CV_DB || !sid) return;
+  await env.CV_DB.prepare('DELETE FROM sessions WHERE sid = ?').bind(sid).run();
+}
+
 export async function isAuthenticated(request, env) {
   const secret = env && env.SESSION_SECRET;
-  if (!secret) return false;
-  const token = getSessionTokenFromRequest(request);
-  if (!token) return false;
-  return verifySessionToken(token, secret);
+  if (!secret || !env.CV_DB) return false;
+  const sid = await getSessionIdFromRequest(request, env);
+  if (!sid) return false;
+  try {
+    const row = await env.CV_DB.prepare(
+      'SELECT sid FROM sessions WHERE sid = ? AND expires_at > ?',
+    )
+      .bind(sid, nowSeconds())
+      .first();
+    return Boolean(row);
+  } catch (e) {
+    return false;
+  }
 }
 
 export function buildSessionCookie(token, secure) {
@@ -197,9 +257,15 @@ export function secureFlag(request) {
   return isHttps(request);
 }
 
-// Rate limiting via the D1 login_attempts table created by migrations/0001_init.sql.
+// Rate limiting via D1 tables created by migrations/0001_init.sql and
+// migrations/0002_sessions.sql. Both limiters fail closed: if D1 is not
+// available, the request is refused instead of allowed.
+function rateLimited(retryAfter) {
+  return { allowed: false, retryAfter };
+}
+
 export async function checkRateLimit(env, ip) {
-  if (!env || !env.CV_DB) return { allowed: true };
+  if (!env || !env.CV_DB) return rateLimited(Math.ceil(RATE_LIMIT_WINDOW_MS / 1000));
   try {
     const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS;
     const row = await env.CV_DB.prepare(
@@ -207,20 +273,22 @@ export async function checkRateLimit(env, ip) {
     ).bind(ip, cutoff).first();
     const count = (row && row.c) || 0;
     if (count >= RATE_LIMIT_MAX_FAILURES) {
-      return { allowed: false, retryAfter: Math.ceil(RATE_LIMIT_WINDOW_MS / 1000) };
+      return rateLimited(Math.ceil(RATE_LIMIT_WINDOW_MS / 1000));
     }
     return { allowed: true };
   } catch (e) {
-    return { allowed: true };
+    return rateLimited(Math.ceil(RATE_LIMIT_WINDOW_MS / 1000));
   }
 }
 
 export async function recordFailedLogin(env, ip) {
   if (!env || !env.CV_DB) return;
   try {
+    const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS;
+    await env.CV_DB.prepare('DELETE FROM login_attempts WHERE created_at < ?').bind(cutoff).run();
     await env.CV_DB.prepare('INSERT INTO login_attempts (ip, created_at) VALUES (?, ?)').bind(ip, Date.now()).run();
   } catch (e) {
-    // ignore
+    // The limiter already fails closed; nothing else to do here.
   }
 }
 
@@ -233,4 +301,32 @@ export async function clearFailedLogins(env, ip) {
   }
 }
 
-export { PBKDF2_ITERATIONS, SESSION_TTL_SECONDS, COOKIE_NAME };
+// Counts every publish attempt per IP, including failed ones.
+export async function checkPublishRateLimit(env, ip) {
+  if (!env || !env.CV_DB) return rateLimited(Math.ceil(PUBLISH_LIMIT_WINDOW_MS / 1000));
+  try {
+    const now = Date.now();
+    const cutoff = now - PUBLISH_LIMIT_WINDOW_MS;
+    await env.CV_DB.prepare('DELETE FROM publish_attempts WHERE created_at < ?').bind(cutoff).run();
+    const row = await env.CV_DB.prepare(
+      'SELECT COUNT(*) AS c FROM publish_attempts WHERE ip = ? AND created_at > ?',
+    ).bind(ip, cutoff).first();
+    const count = (row && row.c) || 0;
+    if (count >= PUBLISH_LIMIT_MAX) {
+      return rateLimited(Math.ceil(PUBLISH_LIMIT_WINDOW_MS / 1000));
+    }
+    await env.CV_DB.prepare('INSERT INTO publish_attempts (ip, created_at) VALUES (?, ?)').bind(ip, now).run();
+    return { allowed: true };
+  } catch (e) {
+    return rateLimited(Math.ceil(PUBLISH_LIMIT_WINDOW_MS / 1000));
+  }
+}
+
+export {
+  PBKDF2_ITERATIONS,
+  MAX_ITERATIONS,
+  SESSION_TTL_SECONDS,
+  COOKIE_NAME,
+  RATE_LIMIT_MAX_FAILURES,
+  PUBLISH_LIMIT_MAX,
+};

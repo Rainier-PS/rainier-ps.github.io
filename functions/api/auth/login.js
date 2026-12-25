@@ -1,12 +1,17 @@
 import {
   verifyPassword,
   createSessionToken,
+  createSessionId,
+  createSession,
   buildSessionCookie,
   secureFlag,
   checkRateLimit,
   recordFailedLogin,
   clearFailedLogins,
 } from '../../_lib/auth.js';
+import { checkSameOrigin, bodyTooLarge, getClientIp } from '../../_lib/http.js';
+
+const MAX_LOGIN_BODY_BYTES = 4 * 1024;
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -29,22 +34,20 @@ export async function onRequest(context) {
     return json({ error: 'method_not_allowed' }, 405);
   }
 
-  // CSRF / origin check (same as publish).
-  const origin = request.headers.get('Origin');
-  const requestUrl = new URL(request.url);
-  if (origin) {
-    let originHost;
-    try {
-      originHost = new URL(origin).host;
-    } catch (e) {
-      return json({ error: 'bad_origin' }, 403);
-    }
-    if (originHost !== requestUrl.host) {
-      return json({ error: 'forbidden_origin' }, 403);
-    }
+  const originError = checkSameOrigin(request);
+  if (originError) {
+    return json({ error: originError }, 403);
   }
 
-  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
+  if (!env || !env.CV_DB) {
+    return json({ error: 'storage_not_configured' }, 503);
+  }
+
+  if (bodyTooLarge(request, MAX_LOGIN_BODY_BYTES)) {
+    return json({ error: 'payload_too_large' }, 413);
+  }
+
+  const ip = getClientIp(request);
 
   const rl = await checkRateLimit(env, ip);
   if (!rl.allowed) {
@@ -61,10 +64,18 @@ export async function onRequest(context) {
   if (!password) {
     return json({ error: 'password_required' }, 400);
   }
+  if (password.length > 1024) {
+    return json({ error: 'password_too_long' }, 400);
+  }
 
-  const hash = env && env.ADMIN_PASSWORD_HASH;
+  const hash = env.ADMIN_PASSWORD_HASH;
   if (!hash) {
     return json({ error: 'auth_not_configured' }, 503);
+  }
+
+  const secret = env.SESSION_SECRET;
+  if (!secret) {
+    return json({ error: 'session_not_configured' }, 503);
   }
 
   const ok = await verifyPassword(password, hash);
@@ -75,12 +86,14 @@ export async function onRequest(context) {
 
   await clearFailedLogins(env, ip);
 
-  const secret = env.SESSION_SECRET;
-  if (!secret) {
-    return json({ error: 'session_not_configured' }, 503);
+  const sid = createSessionId();
+  try {
+    await createSession(env, sid);
+  } catch (e) {
+    return json({ error: 'session_storage_error' }, 500);
   }
 
-  const token = await createSessionToken(secret);
+  const token = await createSessionToken(secret, sid);
   const secure = secureFlag(request);
   const cookie = buildSessionCookie(token, secure);
 

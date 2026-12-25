@@ -1,6 +1,7 @@
-import { isAuthenticated } from '../../_lib/auth.js';
-import { validatePublishPayload } from '../../_lib/validation.js';
+import { isAuthenticated, checkPublishRateLimit } from '../../_lib/auth.js';
+import { validatePublishPayload, MAX_PAYLOAD_BYTES } from '../../_lib/validation.js';
 import { publishCv } from '../../_lib/cv-storage.js';
+import { checkSameOrigin, bodyTooLarge, getClientIp } from '../../_lib/http.js';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -22,25 +23,23 @@ export async function onRequest(context) {
     return json({ error: 'method_not_allowed' }, 405);
   }
 
-  // CSRF / origin check.
-  const origin = request.headers.get('Origin');
-  const requestUrl = new URL(request.url);
-  if (origin) {
-    let originHost;
-    try {
-      originHost = new URL(origin).host;
-    } catch (e) {
-      return json({ error: 'bad_origin' }, 403);
-    }
-    if (originHost !== requestUrl.host) {
-      return json({ error: 'forbidden_origin' }, 403);
-    }
+  const originError = checkSameOrigin(request);
+  if (originError) {
+    return json({ error: originError }, 403);
   }
 
-  // Authentication (session cookie).
   const authed = await isAuthenticated(request, env);
   if (!authed) {
     return json({ error: 'unauthorized' }, 401);
+  }
+
+  if (bodyTooLarge(request, MAX_PAYLOAD_BYTES)) {
+    return json({ error: 'payload_too_large' }, 413);
+  }
+
+  const rl = await checkPublishRateLimit(env, getClientIp(request));
+  if (!rl.allowed) {
+    return json({ error: 'rate_limited', retry_after: rl.retryAfter }, 429);
   }
 
   const contentType = request.headers.get('Content-Type') || '';
