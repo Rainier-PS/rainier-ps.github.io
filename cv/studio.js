@@ -139,6 +139,26 @@
     const n = $('live-status');
     if (n) n.textContent = msg;
   }
+  let toastTimer = null;
+  function showToast(msg, type) {
+    const toast = $('toast'),
+      message = $('toast-message');
+    if (!toast || !message) return;
+    message.textContent = msg;
+    toast.classList.remove('toast-success', 'toast-error', 'toast-info');
+    toast.classList.add(type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : 'toast-info');
+    toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+  }
+  const toastClose = $('toast-close');
+  if (toastClose) {
+    toastClose.addEventListener('click', () => {
+      const toast = $('toast');
+      if (toast) toast.hidden = true;
+      if (toastTimer) clearTimeout(toastTimer);
+    });
+  }
   function applyFit() {
     const app = document.querySelector('.app'),
       stage = document.querySelector('.paper-stage');
@@ -1974,7 +1994,7 @@
         publishedUpdatedAt = null;
         publishedSnapshot = null;
         updatePublishStatusText();
-        announce('No published CV yet');
+        showToast('No published CV yet', 'info');
         return;
       }
       publishedVersion = json.version;
@@ -1983,13 +2003,13 @@
       updatePublishStatusText();
       announce('Published status refreshed');
     } catch (e) {
-      announce('Could not refresh published status');
+      showToast('Could not refresh published status', 'error');
     }
   }
   async function doPublish() {
     if (!authed) {
       openAuthModal();
-      announce('Login required to publish');
+      showToast('Login required to publish', 'error');
       return;
     }
     const snapshot = currentSnapshot();
@@ -2006,7 +2026,7 @@
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) {
         const msg = (json && (json.error || (json.details && json.details.join(', ')))) || ('HTTP ' + res.status);
-        announce('Publish failed: ' + msg);
+        showToast('Publish failed: ' + msg, 'error');
         updatePublishStatusText();
         return;
       }
@@ -2014,9 +2034,9 @@
       publishedUpdatedAt = json.updated_at;
       publishedSnapshot = snapshot;
       updatePublishStatusText();
-      announce('Published successfully (v' + json.version + ')');
+      showToast('Published successfully (v' + json.version + ')', 'success');
     } catch (e) {
-      announce('Publish failed: ' + (e && e.message ? e.message : 'network error'));
+      showToast('Publish failed: ' + (e && e.message ? e.message : 'network error'), 'error');
       updatePublishStatusText();
     }
   }
@@ -2036,7 +2056,11 @@
   let authed = false;
   function setAuthed(v) {
     authed = !!v;
-    if (authBtn) authBtn.textContent = authed ? 'Logout' : 'Login';
+    if (authBtn) {
+      const label = authed ? 'Logout' : 'Login';
+      authBtn.setAttribute('aria-label', label);
+      authBtn.setAttribute('title', label);
+    }
   }
   async function checkSession() {
     try {

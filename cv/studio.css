@@ -2155,14 +2155,20 @@ select:focus {
   .appbar {
     padding: 8px 10px 9px;
   }
-  /* Keep every header action visible on phones: wrap instead of horizontal
-     scrolling. Publish stays last, so it sits in the right corner. */
+  /* Keep the header on one row on phones: scroll horizontally instead of
+     stacking buttons. */
   .bar-actions {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    overflow: visible;
-    gap: 4px;
-    padding-right: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 6px;
+    padding-right: 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .bar-actions::-webkit-scrollbar {
+    display: none;
   }
   .bar-actions .btn {
     padding: 0 9px;
@@ -2435,5 +2441,72 @@ select:focus {
 @media screen and (max-width: 720px) {
   .publish-status {
     display: none;
+  }
+}
+
+/* Publish toast. */
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #1d5bc4;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 0 12px 30px rgba(17, 24, 39, 0.22);
+}
+.toast[hidden] {
+  display: none;
+}
+.toast-success {
+  background: #1f7a3d;
+}
+.toast-error {
+  background: #b42318;
+}
+.toast-info {
+  background: #1d5bc4;
+}
+#toast-message {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.toast-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.toast-close:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+.toast-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.toast-close .ico {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 520px) {
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
   }
 }
