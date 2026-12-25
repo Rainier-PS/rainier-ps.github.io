@@ -2520,3 +2520,9 @@ select:focus {
 .btn.is-authed:hover {
   background: #1749a3;
 }
+
+/* Remove the distracting blue focus ring from the login/logout button. */
+#auth-btn:focus,
+#auth-btn:focus-visible {
+  outline: none;
+}
