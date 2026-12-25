@@ -50,6 +50,20 @@ async function derivePbkdf2(password, salt, iterations) {
 }
 
 // Encoded format: pbkdf2-sha256$<iterations>$<salt_b64url>$<hash_b64url>
+export function normalizeEncodedHash(encoded) {
+  if (typeof encoded !== 'string') return '';
+  let value = encoded.trim();
+  if (value.length >= 2) {
+    const first = value[0];
+    const last = value[value.length - 1];
+    if ((first === '"' && last === '"') || (first === "'" && last === "'")) {
+      value = value.slice(1, -1).trim();
+    }
+  }
+  value = value.replace(/\\\$/g, '$');
+  return value;
+}
+
 export async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
   const hash = await derivePbkdf2(password, salt, PBKDF2_ITERATIONS);
@@ -58,7 +72,7 @@ export async function hashPassword(password) {
 
 export async function verifyPassword(password, encoded) {
   if (typeof encoded !== 'string' || typeof password !== 'string') return false;
-  const parts = encoded.split('$');
+  const parts = normalizeEncodedHash(encoded).split('$');
   if (parts.length !== 4) return false;
   const [algo, iterStr, saltB64, hashB64] = parts;
   if (algo !== 'pbkdf2-sha256') return false;
