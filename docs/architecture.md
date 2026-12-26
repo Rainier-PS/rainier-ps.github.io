@@ -93,7 +93,7 @@ Each content page follows a consistent pattern via the shared `initContentPage()
 
 1. Page loads → `script.js` executes global setup (theme, cursor, nav, animations)
 2. Page-specific JS calls `initContentPage()` with a config object (grid ID, data URL, render function)
-3. JSON is fetched from the local path first (`data/projects.json`), with a fallback to the raw GitHub URL
+3. JSON is fetched from the local path first (`data/projects.json`), with a fallback to the Cloudflare Pages URL
 4. Data is sorted by user-selected sort option
 5. Cards/items are rendered into a grid via `document.createDocumentFragment()`
 6. After-render callback binds lightbox or other post-render logic
