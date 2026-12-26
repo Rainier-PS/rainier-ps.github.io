@@ -1,30 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="dark" class="transition-colors duration-300">
-
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Awards | Rainier Pearson Saputra</title>
-    <meta name="description" content="Competition medals, certificates, and achievements won by Rainier Pearson Saputra in STEM, coding, and academics." />
+    <meta
+      name="description"
+      content="Competition medals, certificates, and achievements won by Rainier Pearson Saputra in STEM, coding, and academics."
+    />
     <link rel="canonical" href="https://rainier-ps.pages.dev/awards" />
 
-    <link rel="icon" href="images/site/favicon-32.png" type="image/png" sizes="32x32" />
+    <link
+      rel="icon"
+      href="images/site/favicon-32.png"
+      type="image/png"
+      sizes="32x32"
+    />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="images/site/apple-touch-icon.png" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://raw.githubusercontent.com data:; connect-src 'self' https://raw.githubusercontent.com https://github-contributions-api.jogruber.de; base-uri 'self'; form-action 'self'" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://raw.githubusercontent.com data:; connect-src 'self' https://raw.githubusercontent.com https://github-contributions-api.jogruber.de; base-uri 'self'; form-action 'self'"
+    />
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+      integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt"
+      crossorigin="anonymous"
+      defer
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"
+      integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d"
+      crossorigin="anonymous"
+      defer
+    ></script>
 
-    <link rel="stylesheet" href="css/styles.css">
-</head>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
 
-<body id="top">
-
+  <body id="top">
     <div class="gradient-bg" aria-hidden="true">
-        <div class="gradient-orb orb-1"></div>
-        <div class="gradient-orb orb-2"></div>
-        <div class="gradient-orb orb-3"></div>
+      <div class="gradient-orb orb-1"></div>
+      <div class="gradient-orb orb-2"></div>
+      <div class="gradient-orb orb-3"></div>
     </div>
 
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -33,130 +52,200 @@
     <div id="cursor-ring" aria-hidden="true"></div>
 
     <div class="custom-scrollbar" aria-hidden="true">
-        <div class="custom-scrollbar-thumb"></div>
+      <div class="custom-scrollbar-thumb"></div>
     </div>
 
-    <nav id="navbar" role="navigation" aria-label="Main navigation" data-mobile="true">
-        <div class="nav-inner">
-            <a href="terminal.html" class="nav-logo" aria-label="Open Terminal">
-                <img class="logo logo-dark" width="30" height="30"
-                    src="images/site/Rainier%20Logo-Primary.svg"
-                    alt="Rainier Logo" />
-                <img class="logo logo-light" width="30" height="30"
-                    src="images/site/Rainier%20Logo-Reversed.svg"
-                    alt="Rainier Logo" />
-            </a>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="index.html#about">About</a></li>
-                <li><a href="index.html#open-source">Activity</a></li>
-                <li><a href="index.html#experience-education">Experience</a></li>
-                <li><a href="index.html#skills">Skills</a></li>
-                <li><a href="projects.html">Projects</a></li>
-                <li><a href="publications.html">Publications</a></li>
-                <li><a href="awards.html" class="active">Awards</a></li>
-                <li><a href="labs.html">Labs</a></li>
-                <li><a href="index.html#contact">Contact</a></li>
-            </ul>
-            <div class="nav-right">
-                <button class="theme-toggle motion-toggle" id="motionToggle" aria-label="Toggle animations" aria-pressed="true">
-                    <svg class="icon-motion-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M10 8.5l6 3.5-6 3.5z" />
-                    </svg>
-                    <svg class="icon-motion-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <line x1="10" y1="9" x2="10" y2="15" />
-                        <line x1="14" y1="9" x2="14" y2="15" />
-                    </svg>
-                </button>
-                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                    </svg>
-                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="5" />
-                        <line x1="12" y1="1" x2="12" y2="3" />
-                        <line x1="12" y1="21" x2="12" y2="23" />
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                        <line x1="1" y1="12" x2="3" y2="12" />
-                        <line x1="21" y1="12" x2="23" y2="12" />
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                    </svg>
-                </button>
-                <button class="nav-menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">
-                    <span></span><span></span><span></span>
-                </button>
-            </div>
+    <nav
+      id="navbar"
+      role="navigation"
+      aria-label="Main navigation"
+      data-mobile="true"
+    >
+      <div class="nav-inner">
+        <a href="terminal.html" class="nav-logo" aria-label="Open Terminal">
+          <img
+            class="logo logo-dark"
+            width="30"
+            height="30"
+            src="images/site/Rainier%20Logo-Primary.svg"
+            alt="Rainier Logo"
+          />
+          <img
+            class="logo logo-light"
+            width="30"
+            height="30"
+            src="images/site/Rainier%20Logo-Reversed.svg"
+            alt="Rainier Logo"
+          />
+        </a>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#open-source">Activity</a></li>
+          <li><a href="index.html#experience-education">Experience</a></li>
+          <li><a href="index.html#skills">Skills</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="publications.html">Publications</a></li>
+          <li><a href="awards.html" class="active">Awards</a></li>
+          <li><a href="labs.html">Labs</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+        <div class="nav-right">
+          <button
+            class="theme-toggle motion-toggle"
+            id="motionToggle"
+            aria-label="Toggle animations"
+            aria-pressed="true"
+          >
+            <svg
+              class="icon-motion-on"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M10 8.5l6 3.5-6 3.5z" />
+            </svg>
+            <svg
+              class="icon-motion-off"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <line x1="10" y1="9" x2="10" y2="15" />
+              <line x1="14" y1="9" x2="14" y2="15" />
+            </svg>
+          </button>
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            aria-label="Toggle theme"
+          >
+            <svg
+              class="icon-moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg
+              class="icon-sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+          </button>
+          <button
+            class="nav-menu-btn"
+            id="menuBtn"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+          >
+            <span></span><span></span><span></span>
+          </button>
         </div>
+      </div>
     </nav>
 
     <main id="main-content" tabindex="-1">
-        <section class="awards-header reveal">
-            <div class="container">
-                <h1>Awards</h1>
-                <p>Competitions and achievements I'm proud of.</p>
-            </div>
-        </section>
+      <section class="awards-header reveal">
+        <div class="container">
+          <h1>Awards</h1>
+          <p>Competitions and achievements I'm proud of.</p>
+        </div>
+      </section>
 
-        <section class="container stagger">
-            <div id="sort-bar" class="sort-bar"></div>
-            <div id="awards-grid" class="awards-grid" aria-live="polite">
-                <div class="loader">Loading awards...</div>
-            </div>
+      <section class="container stagger">
+        <div id="sort-bar" class="sort-bar"></div>
+        <div id="awards-grid" class="awards-grid" aria-live="polite">
+          <div class="loader">Loading awards...</div>
+        </div>
 
-            <div class="back-to-top-wrap reveal">
-                <button class="cta-btn back-to-top" id="backToTop">
-                    <span>Back to Top</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <line x1="12" y1="19" x2="12" y2="5"></line>
-                        <polyline points="5 12 12 5 19 12"></polyline>
-                    </svg>
-                </button>
-            </div>
-        </section>
-
+        <div class="back-to-top-wrap reveal">
+          <button class="cta-btn back-to-top" id="backToTop">
+            <span>Back to Top</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="19" x2="12" y2="5"></line>
+              <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </section>
     </main>
 
     <footer role="contentinfo">
-        <div class="footer-inner container">
-            <div class="footer-links-col">
-                <p class="footer-heading">Quick Links</p>
-                <nav class="footer-links" aria-label="Footer links">
-                    <a href="index.html#about">About</a>
-                    <a href="index.html#experience-education">Experience &amp; Education</a>
-                    <a href="index.html#skills">Skills</a>
-                    <a href="projects.html">Projects</a>
-                    <a href="publications.html">Publications</a>
-                    <a href="awards.html">Awards</a>
-                    <a href="labs.html">Labs</a>
-                    <a href="index.html#contact">Contact</a>
-                </nav>
-            </div>
-            <p class="footer-copy">© <span id="copyright-year"></span> Rainier Pearson Saputra<span
-                    class="footer-sep-dot">.</span><span class="footer-sep-bar"> | </span><span
-                    class="footer-rights">All rights reserved.</span></p>
+      <div class="footer-inner container">
+        <div class="footer-links-col">
+          <p class="footer-heading">Quick Links</p>
+          <nav class="footer-links" aria-label="Footer links">
+            <a href="index.html#about">About</a>
+            <a href="index.html#experience-education"
+              >Experience &amp; Education</a
+            >
+            <a href="index.html#skills">Skills</a>
+            <a href="projects.html">Projects</a>
+            <a href="publications.html">Publications</a>
+            <a href="awards.html">Awards</a>
+            <a href="labs.html">Labs</a>
+            <a href="index.html#contact">Contact</a>
+          </nav>
         </div>
+        <p class="footer-copy">
+          © <span id="copyright-year"></span> Rainier Pearson Saputra<span
+            class="footer-sep-dot"
+            >.</span
+          ><span class="footer-sep-bar"> | </span
+          ><span class="footer-rights">All rights reserved.</span>
+        </p>
+      </div>
     </footer>
 
     <div id="imageLightbox" class="image-lightbox">
-        <div class="image-lightbox-content">
-            <img id="lightboxImg" alt="Award preview">
-            <div class="image-lightbox-buttons">
-                <button id="closeLightbox">Close</button>
-                <button id="openInNewTab">Open in New Tab</button>
-            </div>
+      <div class="image-lightbox-content">
+        <img id="lightboxImg" alt="Award preview" />
+        <div class="image-lightbox-buttons">
+          <button id="closeLightbox">Close</button>
+          <button id="openInNewTab">Open in New Tab</button>
         </div>
+      </div>
     </div>
 
     <script src="js/script.js" defer></script>
     <script src="js/awards.js" defer></script>
-</body>
-
+  </body>
 </html>

@@ -1,123 +1,125 @@
-* { -webkit-tap-highlight-color: transparent; }
+* {
+  -webkit-tap-highlight-color: transparent;
+}
 
 .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 body.terminal-body {
-    background-color: #000;
-    margin: 0;
-    height: 100dvh;
-    overflow: hidden;
-    color: #0f0;
+  background-color: #000;
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  color: #0f0;
 }
 
 body.terminal-body .terminal {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    width: 100%;
-    height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .terminal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100dvh;
-    background: #000;
-    font-family: monospace;
-    font-size: 16px;
-    z-index: 9999;
-    padding: 1rem;
-    box-sizing: border-box;
-    flex-direction: column;
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100dvh;
+  background: #000;
+  font-family: monospace;
+  font-size: 16px;
+  z-index: 9999;
+  padding: 1rem;
+  box-sizing: border-box;
+  flex-direction: column;
 
-    --terminal-color: #0f0;
-    --terminal-btn-color: #0f0;
+  --terminal-color: #0f0;
+  --terminal-btn-color: #0f0;
 }
 
 .terminal,
 .terminal-output,
 .terminal-input {
-    color: var(--terminal-color);
+  color: var(--terminal-color);
 }
 
 .terminal-header {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-bottom: 10px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .terminal-header button {
-    background: #111;
-    color: var(--terminal-btn-color);
-    border: 1px solid var(--terminal-btn-color);
-    padding: 5px 10px;
-    cursor: pointer;
-    transition: all 0.2s;
+  background: #111;
+  color: var(--terminal-btn-color);
+  border: 1px solid var(--terminal-btn-color);
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
 .terminal-header button:hover {
-    background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .terminal-output {
-    flex: 1 1 auto;
-    min-height: 0;
-    height: auto;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    user-select: text;
-    -webkit-user-select: text;
-    margin-bottom: 20px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+  margin-bottom: 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
 .terminal-output::-webkit-scrollbar {
-    width: 8px;
+  width: 8px;
 }
 
 .terminal-output::-webkit-scrollbar-track {
-    background: transparent;
+  background: transparent;
 }
 
 .terminal-output::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.18);
-    border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 99px;
 }
 
 .terminal-output::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .terminal-input-line {
-    flex: 0 0 auto;
-    margin-top: 16px;
-    margin-bottom: 8px;
-    padding: 8px 12px 8px 0;
+  flex: 0 0 auto;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  padding: 8px 12px 8px 0;
 }
 
 .terminal-output pre {
-    font-family: monospace;
-    white-space: pre;
-    margin: 0;
+  font-family: monospace;
+  white-space: pre;
+  margin: 0;
 }
 
 .motd-cmd {
-    color: #569cd6;
+  color: #569cd6;
 }
 
 .terminal-input-line {
@@ -139,91 +141,91 @@ body.terminal-body .terminal {
 }
 
 .terminal-input {
-    flex: 1;
-    min-width: 0;
-    background: #000;
-    color: var(--terminal-color);
-    border: none;
-    padding: 0 5px;
-    font-family: monospace;
-    font-size: 16px;
-    line-height: 1.4;
-    outline: none !important;
-    box-shadow: none !important;
+  flex: 1;
+  min-width: 0;
+  background: #000;
+  color: var(--terminal-color);
+  border: none;
+  padding: 0 5px;
+  font-family: monospace;
+  font-size: 16px;
+  line-height: 1.4;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .terminal-input-line:focus-within {
-    outline: 1px solid var(--terminal-color);
-    outline-offset: 3px;
-    border-radius: 4px;
+  outline: 1px solid var(--terminal-color);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 body.matrix-mode .terminal {
-    --terminal-color: #0f0 !important;
-    --terminal-btn-color: #0f0 !important;
-    text-shadow: 0 0 5px #0f0;
+  --terminal-color: #0f0 !important;
+  --terminal-btn-color: #0f0 !important;
+  text-shadow: 0 0 5px #0f0;
 }
 
 body.matrix-mode {
-    filter: contrast(1.2) brightness(1.1);
+  filter: contrast(1.2) brightness(1.1);
 }
 
 .help-table {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 10px;
-    width: 100%;
-    font-family: monospace;
-    color: var(--terminal-color);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  width: 100%;
+  font-family: monospace;
+  color: var(--terminal-color);
 }
 
 .help-row {
-    display: flex;
-    justify-content: flex-start;
-    gap: 2rem;
-    white-space: nowrap;
+  display: flex;
+  justify-content: flex-start;
+  gap: 2rem;
+  white-space: nowrap;
 }
 
 .awards-table .help-row {
-    gap: 15rem;
+  gap: 15rem;
 }
 
 .help-command {
-    width: 200px;
-    flex-shrink: 0;
-    text-align: left;
+  width: 200px;
+  flex-shrink: 0;
+  text-align: left;
 }
 
 .help-desc {
-    flex-grow: 1;
-    color: var(--terminal-color);
-    white-space: normal;
+  flex-grow: 1;
+  color: var(--terminal-color);
+  white-space: normal;
 }
 
 .help-header {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-    padding-bottom: 4px;
-    margin-bottom: 6px;
-    font-weight: normal;
-    color: var(--terminal-color);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+  font-weight: normal;
+  color: var(--terminal-color);
 }
 
 .cli-link {
-    color: var(--terminal-color);
-    text-decoration: underline;
+  color: var(--terminal-color);
+  text-decoration: underline;
 }
 
 .cli-link:hover {
-    text-decoration: none;
+  text-decoration: none;
 }
 
 .help-table .help-header {
-    border-bottom: none !important;
+  border-bottom: none !important;
 }
 
 .contact-table .help-header {
-    border-bottom: none !important;
+  border-bottom: none !important;
 }
 @media screen and (max-width: 720px) {
   .terminal {

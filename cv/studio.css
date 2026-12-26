@@ -185,13 +185,13 @@ body {
   display: flex;
   flex-direction: column;
   background: var(--bg);
-  font-family: 'DM Sans', sans-serif;
+  font-family: "DM Sans", sans-serif;
   color: var(--ink);
   font:
-    13px/1.5 'Inter',
+    13px/1.5 "Inter",
     -apple-system,
     BlinkMacSystemFont,
-    'Segoe UI',
+    "Segoe UI",
     Roboto,
     Arial,
     sans-serif;
@@ -288,7 +288,11 @@ button {
   margin: 0;
   border: 0;
   box-shadow: none;
-  transition: max-height 0.2s ease, opacity 0.2s ease, padding 0.2s ease, min-height 0.2s ease;
+  transition:
+    max-height 0.2s ease,
+    opacity 0.2s ease,
+    padding 0.2s ease,
+    min-height 0.2s ease;
 }
 .appbar {
   flex: none;
@@ -550,7 +554,7 @@ button {
   touch-action: none;
 }
 .side-resizer:before {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -585,13 +589,17 @@ button {
   padding-bottom: 14px;
 }
 .side-head::after {
-  content: '';
+  content: "";
   position: absolute;
   left: -14px;
   right: -14px;
   top: 100%;
   height: 14px;
-  background: linear-gradient(to bottom, var(--surface) 20%, rgba(255, 255, 255, 0));
+  background: linear-gradient(
+    to bottom,
+    var(--surface) 20%,
+    rgba(255, 255, 255, 0)
+  );
   pointer-events: none;
 }
 .side-tabs {
@@ -799,11 +807,11 @@ button {
   align-items: center;
   gap: 8px;
 }
-.slider-reset input[type='range'] {
+.slider-reset input[type="range"] {
   flex: 1;
   min-width: 0;
 }
-.slider-reset input[type='number'] {
+.slider-reset input[type="number"] {
   width: 58px;
   height: 30px;
   border: 1px solid #d9e0ea;
@@ -815,7 +823,7 @@ button {
   padding: 0 6px;
   text-align: center;
 }
-input[type='range'] {
+input[type="range"] {
   width: 100%;
   height: 20px;
   margin: 0;
@@ -899,7 +907,7 @@ select:focus {
   align-items: center;
   gap: 10px;
 }
-.color-row input[type='color'] {
+.color-row input[type="color"] {
   width: 36px;
   height: 30px;
   flex: none;
@@ -909,10 +917,10 @@ select:focus {
   background: #fff;
   cursor: pointer;
 }
-.color-row input[type='color']::-webkit-color-swatch-wrapper {
+.color-row input[type="color"]::-webkit-color-swatch-wrapper {
   padding: 2px;
 }
-.color-row input[type='color']::-webkit-color-swatch {
+.color-row input[type="color"]::-webkit-color-swatch {
   border: 0;
   border-radius: 3px;
 }
@@ -1494,7 +1502,8 @@ select:focus {
   width: 210mm;
   min-height: 297mm;
   height: 297mm;
-  padding: var(--page-mt, 10mm) var(--page-mr, 12.5mm) var(--page-mb, 0mm) var(--page-ml, 12.5mm);
+  padding: var(--page-mt, 10mm) var(--page-mr, 12.5mm) var(--page-mb, 0mm)
+    var(--page-ml, 12.5mm);
   background: white;
   overflow: hidden;
   box-shadow:
@@ -1569,7 +1578,7 @@ select:focus {
   touch-action: none;
 }
 .column-handle:after {
-  content: '';
+  content: "";
   position: absolute;
   left: 1px;
   top: 0;
@@ -1679,7 +1688,7 @@ select:focus {
 .compact-list .entry-title strong {
   font-weight: 700;
 }
-.cv-page[contenteditable='true'] [contenteditable='true']:focus {
+.cv-page[contenteditable="true"] [contenteditable="true"]:focus {
   outline: 1px dashed #8db8ee;
   outline-offset: 2px;
 }
@@ -1772,7 +1781,7 @@ select:focus {
   align-self: stretch;
 }
 .header-handle:after {
-  content: '';
+  content: "";
   position: absolute;
   left: 1px;
   top: 0;
@@ -1812,7 +1821,7 @@ select:focus {
   opacity: 0;
 }
 .section-resize-guide:before {
-  content: '';
+  content: "";
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1838,7 +1847,7 @@ select:focus {
   touch-action: none;
 }
 .margin-guide:before {
-  content: '';
+  content: "";
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1904,7 +1913,7 @@ select:focus {
   transition: opacity 0.15s;
 }
 .header-content-guide:before {
-  content: '';
+  content: "";
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1931,7 +1940,7 @@ select:focus {
   color: #216bd6;
 }
 .photo-column.dropping::after {
-  content: 'Drop the image';
+  content: "Drop the image";
   position: absolute;
   right: 0;
   bottom: -6mm;
@@ -2280,7 +2289,7 @@ select:focus {
   .order-row {
     padding: 11px 10px;
   }
-  input[type='range'] {
+  input[type="range"] {
     height: 30px;
   }
   .form-item-actions button {
@@ -2564,7 +2573,9 @@ select:focus {
     border-color 0.15s,
     box-shadow 0.15s;
 }
-#zoom:hover { border-color: #c3cedb; }
+#zoom:hover {
+  border-color: #c3cedb;
+}
 #zoom:focus {
   border-color: #8fb6ea;
   box-shadow: 0 0 0 3px rgba(20, 120, 212, 0.14);
